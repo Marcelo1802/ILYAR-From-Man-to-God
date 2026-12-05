@@ -1,0 +1,729 @@
+
+// =====================================================================
+//  MUNDO: zonas, céu, água, colisão, construção da fase e cenário
+// =====================================================================
+const solids = [], hazards = [], triggers = [], breakables = [], emitters = [], gates = [], animated = [], checkpoints = [], crumbles = [], staticCoins = [];
+const world = new THREE.Group(); scene.add(world);
+
+const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1.3); scene.add(hemi);
+const sunL = new THREE.DirectionalLight(0xffffff, 2.2);
+sunL.castShadow = true; sunL.shadow.mapSize.set(2048, 2048);
+Object.assign(sunL.shadow.camera, { left: -34, right: 34, top: 22, bottom: -22, near: 1, far: 100 });
+sunL.shadow.bias = -0.0008; sunL.shadow.normalBias = 0.04;
+scene.add(sunL); scene.add(sunL.target);
+scene.fog = new THREE.Fog(0x000000, 30, 160);
+
+// ---------------------------------------------------------------- paletas por zona
+const ZONES = [
+  { x: -999, a: 'Capítulo I', name: 'Porto em Chamas', skyTop: '#2a0818', skyMid: '#a02a2a', skyHor: '#ffa050', c1: '#4a0e1c', c2: '#b83a2c', sun: '#ffe6a0', sunAmt: 1, sunX: 0.6, sunY: 0.32, fog: '#b04838', fogN: 40, fogF: 190, hs: '#ffb898', hg: '#3a1838', hi: 1.25, dl: '#ffd4a8', di: 2.5, ink: '#160610', amb: 0 },
+  { x: 98, a: 'Capítulo II', name: 'Muralhas de Arenito', skyTop: '#3a1a10', skyMid: '#b86a32', skyHor: '#ffd08a', c1: '#7a3418', c2: '#e0904a', sun: '#fff0c0', sunAmt: 0, sunX: 0.4, sunY: 0.6, fog: '#c88a50', fogN: 30, fogF: 160, hs: '#ffe4b8', hg: '#5a2a30', hi: 1.35, dl: '#fff0d0', di: 2.2, ink: '#1a0a08', amb: 1 },
+  { x: 198, a: 'Refúgio', name: 'Bazar do Crepúsculo', skyTop: '#1a2410', skyMid: '#7a8a28', skyHor: '#f0e080', c1: '#2a3a12', c2: '#9aa838', sun: '#fffad0', sunAmt: 0.8, sunX: 0.72, sunY: 0.44, fog: '#8a9a48', fogN: 30, fogF: 160, hs: '#f4f4b0', hg: '#2a3a28', hi: 1.3, dl: '#fff8c8', di: 2.0, ink: '#0e1206', amb: 2 },
+  { x: 236, a: 'Capítulo III', name: 'Cisterna Sombria', skyTop: '#06061a', skyMid: '#24246a', skyHor: '#6a68c0', c1: '#14143a', c2: '#3c3c8a', sun: '#c0d0ff', sunAmt: 0, sunX: 0.5, sunY: 0.6, fog: '#34327a', fogN: 26, fogF: 130, hs: '#a4a8ff', hg: '#1a0c30', hi: 1.45, dl: '#c8d0ff', di: 1.7, ink: '#06041a', amb: 3 },
+  { x: 326, a: 'Capítulo IV', name: 'Pátio do General', skyTop: '#160208', skyMid: '#8a1018', skyHor: '#e03a2a', c1: '#3a0410', c2: '#a8182a', sun: '#ffd0b0', sunAmt: 0.45, sunX: 0.28, sunY: 0.58, fog: '#6a2050', fogN: 34, fogF: 170, hs: '#ffb8c8', hg: '#2a0830', hi: 1.3, dl: '#ffd6c8', di: 2.1, ink: '#14020a', amb: 0 },
+];
+const ZKC = ['skyTop', 'skyMid', 'skyHor', 'c1', 'c2', 'sun', 'fog', 'hs', 'hg', 'dl', 'ink'];
+const ZKN = ['sunAmt', 'sunX', 'sunY', 'fogN', 'fogF', 'hi', 'di'];
+function setZones(list) { ZONES.length = 0; for (const z of list) { ZKC.forEach((k) => (z['_' + k] = new THREE.Color(z[k]))); if (z.ambC) z._ambC = new THREE.Color(z.ambC); ZONES.push(z); } }
+setZones(ZONES.slice());
+const ZC = {}; ZKC.forEach((k) => (ZC[k] = new THREE.Color()));
+function blendZones(x) {
+  ZKC.forEach((k) => ZC[k].copy(ZONES[0]['_' + k])); ZKN.forEach((k) => (ZC[k] = ZONES[0][k]));
+  for (let i = 1; i < ZONES.length; i++) {
+    const z = ZONES[i], t = sstep(z.x - 14, z.x + 6, x); if (t <= 0) break;
+    ZKC.forEach((k) => ZC[k].lerp(z['_' + k], t)); ZKN.forEach((k) => (ZC[k] = lerp(ZC[k], z[k], t)));
+  }
+}
+function zoneIndex(x) { let i = 0; for (let k = 1; k < ZONES.length; k++) if (x >= ZONES[k].x) i = k; return i; }
+
+// ---------------------------------------------------------------- céu em cel-shading
+const skyMat = new THREE.ShaderMaterial({
+  uniforms: { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, sunCol: { value: new THREE.Color() }, sunAmt: { value: 1 }, sunPos: { value: new THREE.Vector2(0.6, 0.3) }, time: { value: 0 }, camx: { value: 0 }, camy: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `
+    uniform vec3 top,mid,hor,c1,c2,sunCol; uniform float sunAmt,time,camx,camy; uniform vec2 sunPos; varying vec2 vUv;
+    float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+    float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
+    float fbm(vec2 p){ float s=0., a=.5; for(int i=0;i<5;i++){ s+=a*n2(p); p=p*2.03+vec2(1.7,9.2); a*=.5; } return s; }
+    void main(){
+      vec2 uv=vUv; float y=uv.y;
+      vec3 col=mix(hor, mid, smoothstep(0.18,0.52,y)); col=mix(col, top, smoothstep(0.52,0.95,y));
+      vec2 sp=(uv-sunPos)*vec2(1.9,1.); float sd=length(sp);
+      col += sunCol*sunAmt*0.5*exp(-sd*4.5);
+      col = mix(col, sunCol, sunAmt*(1.-smoothstep(0.055,0.06,sd)));
+      vec2 cp=vec2(uv.x*3.0 + camx*0.003 + time*0.006, y*5.0 - camy*0.004);
+      float n=fbm(cp) + (0.42-abs(y-0.6))*0.5;
+      float w=fwidth(n)*1.2+0.002;
+      float a1=smoothstep(0.55-w,0.55+w,n), a2=smoothstep(0.64-w,0.64+w,n), a3=smoothstep(0.74-w,0.74+w,n);
+      vec3 cc=mix(c2, mix(c2,c1,0.6), a2); cc=mix(cc, c1, a3);
+      float rim = a1 - smoothstep(0.565-w,0.565+w,n);
+      col=mix(col, cc, a1);
+      col=mix(col, c1*0.35, rim*0.85);
+      float far=fbm(vec2(uv.x*7.+camx*0.0012+time*0.003, y*16.));
+      col=mix(col, mix(hor,c2,0.5), smoothstep(0.62,0.64,far)*smoothstep(0.42,0.2,y)*0.6);
+      gl_FragColor=vec4(col,1.);
+    }`,
+  depthWrite: false, fog: false,
+});
+const sky = new THREE.Mesh(new THREE.PlaneGeometry(620, 330), skyMat);
+sky.layers.set(LAYER_BG); sky.renderOrder = -100; sky.frustumCulled = false; scene.add(sky);
+
+function applyZone(px, t) {
+  blendZones(px);
+  const u = skyMat.uniforms;
+  u.top.value.copy(ZC.skyTop); u.mid.value.copy(ZC.skyMid); u.hor.value.copy(ZC.skyHor); u.c1.value.copy(ZC.c1); u.c2.value.copy(ZC.c2);
+  u.sunCol.value.copy(ZC.sun); u.sunAmt.value = ZC.sunAmt; u.sunPos.value.set(ZC.sunX, ZC.sunY); u.time.value = t;
+  u.camx.value = camera.position.x; u.camy.value = camera.position.y;
+  sky.position.set(camera.position.x, camera.position.y + 10, -280);
+  scene.fog.color.copy(ZC.fog); scene.fog.near = ZC.fogN; scene.fog.far = ZC.fogF;
+  hemi.color.copy(ZC.hs); hemi.groundColor.copy(ZC.hg); hemi.intensity = ZC.hi;
+  sunL.color.copy(ZC.dl); sunL.intensity = ZC.di;
+  postMat.uniforms.ink.value.copy(ZC.ink);
+}
+
+// ---------------------------------------------------------------- água tóxica (porto)
+const waterMat = (c = {}) => new THREE.ShaderMaterial({
+  uniforms: { time: { value: 0 }, hi: { value: new THREE.Color(c.hi || '#f0d0ff') }, mid: { value: new THREE.Color(c.mid || '#8a44c8') }, deep: { value: new THREE.Color(c.deep || '#1c0838') } },
+  vertexShader: `varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: `
+    uniform float time; uniform vec3 hi, mid, deep; varying vec3 vW;
+    void main(){
+      // 0 = perto da câmera, 1 = fundo
+      float z = clamp((16.-vW.z)/72., 0., 1.);
+      vec3 col = mix(mid, deep, 0.35);
+      // ondas em sequência vindo do fundo para a frente
+      float wob = sin(vW.x*0.45 + time*0.6)*1.1 + sin(vW.x*1.3 - time*0.9)*0.35;
+      float ph = vW.z*0.55 - time*1.7 + wob;
+      float band = sin(ph);
+      float w = fwidth(ph)*0.9 + 0.02;
+      float crest = smoothstep(0.82-w, 0.86+w, band);
+      float trough = smoothstep(-0.7+w, -0.75-w, band);
+      col = mix(col, mix(mid, deep, 0.55), trough*0.45);
+      col = mix(col, hi, crest*0.6);
+      // espuma fina logo atrás da crista
+      float foam = smoothstep(0.55-w, 0.6, sin(ph+0.9)) - smoothstep(0.6, 0.66+w, sin(ph+0.9));
+      col = mix(col, hi, foam*0.3);
+      gl_FragColor = vec4(col, 1.);
+    }`,
+});
+const waterMats = [];
+function addWater(x0, x1, y, c, zNear = 16, depth = 74) {
+  const w = x1 - x0, cx = (x0 + x1) / 2;
+  const m = waterMat(c); waterMats.push(m);
+  const t = new THREE.Mesh(new THREE.PlaneGeometry(w, depth, 1, 1), m); t.rotation.x = -Math.PI / 2; t.position.set(cx, y, zNear - depth / 2); t.layers.set(LAYER_BG); world.add(t);
+  return t;
+}
+
+// ---------------------------------------------------------------- colisão
+function moveBody(b, dt) {
+  b.hitWall = 0; b.onGround = false; b.ground = null; b.bonk = false;
+  const px = b.x; b.x += b.vx * dt;
+  const ya = b.y + 0.03, yb = b.y + b.h - 0.03, hw = b.w / 2;
+  for (const s of solids) {
+    if (!s.active || s.oneway) continue;
+    if (yb <= s.y0 || ya >= s.y1) continue;
+    if (b.x + hw <= s.x0 || b.x - hw >= s.x1) continue;
+    let left;
+    if (px + hw <= s.x0 + 0.02) left = true; else if (px - hw >= s.x1 - 0.02) left = false; else left = b.x < (s.x0 + s.x1) / 2;
+    if (left) { b.x = s.x0 - hw - 0.001; b.hitWall = 1; if (b.vx > 0) b.vxHit = b.vx, b.vx = 0; }
+    else { b.x = s.x1 + hw + 0.001; b.hitWall = -1; if (b.vx < 0) b.vxHit = b.vx, b.vx = 0; }
+  }
+  const py = b.y; b.y += b.vy * dt;
+  const l = b.x - hw + 0.03, r = b.x + hw - 0.03;
+  for (const s of solids) {
+    if (!s.active) continue;
+    if (r <= s.x0 || l >= s.x1) continue;
+    if (b.vy <= 0) {
+      if (py >= s.y1 - 0.06 && b.y < s.y1) {
+        if (s.oneway && (b.dropT > 0)) continue;
+        b.y = s.y1; b.vy = 0; b.onGround = true; b.ground = s;
+      } else if (!s.oneway && b.y < s.y1 && b.y + b.h > s.y0 && py < s.y1 - 0.06) {
+        // dentro (ex.: plataforma reapareceu) — empurra para cima se raso
+        if (s.y1 - b.y < 0.5) { b.y = s.y1; b.vy = 0; b.onGround = true; b.ground = s; }
+      }
+    } else if (!s.oneway) {
+      if (py + b.h <= s.y0 + 0.06 && b.y + b.h > s.y0) { b.y = s.y0 - b.h; b.vy = 0; b.bonk = true; }
+    }
+  }
+}
+// bordas de plataformas vizinhas na mesma altura não podem se sobrepor (evita piscar)
+function trimCaps() {
+  const cs = solids.filter((q) => q.cap);
+  for (const a of cs) for (const b of cs) if (a !== b && Math.abs(a.x1 - b.x0) < 0.02 && Math.abs(a.y1 - b.y1) < 0.05) { a.trimR = true; b.trimL = true; }
+  for (const a of cs) {
+    if (!a.trimL && !a.trimR) continue;
+    const eL = a.trimL ? 0 : 0.15, eR = a.trimR ? 0 : 0.15, w = a.x1 - a.x0 + eL + eR;
+    a.cap.geometry.dispose(); a.cap.geometry = boxGeoUV(w, 0.34, a.capD + 0.35, 2.2);
+    a.cap.position.x = (a.x0 - eL + a.x1 + eR) / 2; a.cap.position.y = a.y1 - 0.17;
+  }
+}
+function hasGround(x, y) {
+  for (const s of solids) if (s.active && x > s.x0 + 0.05 && x < s.x1 - 0.05 && y <= s.y1 + 0.1 && y >= s.y1 - 0.6) return true;
+  return false;
+}
+function wallAt(b, dir) {
+  const x = dir > 0 ? b.x + b.w / 2 + 0.08 : b.x - b.w / 2 - 0.08;
+  for (const s of solids) if (s.active && !s.oneway && x > s.x0 && x < s.x1 && b.y + 0.5 < s.y1 && b.y + b.h - 0.4 > s.y0) return s;
+  return null;
+}
+function ledgeAt(b, dir) {
+  const x = dir > 0 ? b.x + b.w / 2 + 0.12 : b.x - b.w / 2 - 0.12;
+  for (const s of solids) {
+    if (!s.active || s.oneway || s.temp || s.mover || !(x > s.x0 - 0.3 && x < s.x1 + 0.3)) continue;
+    const face = dir > 0 ? s.x0 : s.x1; if (Math.abs(face - x) > 0.45) continue;
+    if (s.y1 < b.y + 0.9 || s.y1 > b.y + 2.75) continue;
+    const tx = face + dir * 0.55, ty = s.y1;
+    if (solids.some((o) => o !== s && o.active && !o.oneway && tx + 0.33 > o.x0 && tx - 0.33 < o.x1 && ty + 1.7 > o.y0 && ty + 0.05 < o.y1)) continue;
+    return { s, face, tx, ty };
+  }
+  return null;
+}
+function rectHit(a, b) { return a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0; }
+function bodyRect(b) { return { x0: b.x - b.w / 2, x1: b.x + b.w / 2, y0: b.y, y1: b.y + b.h }; }
+function insideSolid(x, y) { for (const s of solids) if (s.active && !s.oneway && x > s.x0 && x < s.x1 && y > s.y0 && y < s.y1) return true; return false; }
+
+// ---------------------------------------------------------------- materiais da fase
+const MAT = {};
+function initMaterials() {
+  const T = {
+    quay: texBricks({ base: '#8c7898', line: '#1e0e1c', rows: 4, cols: 2, seed: 11 }),
+    sand: texBricks({ base: '#d89858', line: '#45200e', rows: 5, cols: 3, seed: 22 }),
+    sandC: texBricks({ base: '#d49460', line: '#45200e', rows: 3, cols: 2, seed: 23, cracks: 1 }),
+    bazar: texBricks({ base: '#c8a468', line: '#3a2410', rows: 6, cols: 3, seed: 24 }),
+    dark: texBricks({ base: '#4c4a8c', line: '#0a0820', rows: 4, cols: 2, seed: 33 }),
+    purple: texBricks({ base: '#8464b4', line: '#1a0c2a', rows: 4, cols: 2, seed: 44 }),
+    wave: texWave('#d49a5c', '#4a220e', 55), waveDark: texWave('#3a3872', '#0a0820', 56), wavePurple: texWave('#7a5aa8', '#1a0c2a', 57),
+    crate: texCrate(),
+    hull: canvasTex(256, 256, (g, W, H) => { const rnd = mulberry(5); g.fillStyle = '#5a3448'; g.fillRect(0, 0, W, H); for (let i = 0; i < 8; i++) { g.fillStyle = shade('#5a3448', (rnd() - 0.5) * 0.08); g.fillRect(0, i * 32 + 2, W, 28); } g.strokeStyle = '#1a0812'; for (let i = 0; i <= 8; i++) inkStroke(g, [[0, i * 32], [W, i * 32]], 3, rnd); for (let i = 0; i < 12; i++) { const x = rnd() * W, y = Math.floor(rnd() * 8) * 32; inkStroke(g, [[x, y], [x, y + 32]], 2.5, rnd); } }),
+  };
+  T.hull.repeat.set(1 / 6, 1 / 6);
+  MAT.quay = toon('#ffffff', { map: T.quay }); MAT.quayTop = toon('#c4b0c8');
+  MAT.sand = toon('#ffffff', { map: T.sand }); MAT.sandTop = toon('#f6cc94'); MAT.sandC = toon('#ffffff', { map: T.sandC });
+  MAT.bazar = toon('#ffffff', { map: T.bazar }); MAT.bazarTop = toon('#ecd096');
+  MAT.dark = toon('#ffffff', { map: T.dark }); MAT.darkTop = toon('#7c7ac4');
+  MAT.purple = toon('#ffffff', { map: T.purple }); MAT.purpleTop = toon('#b49cdc');
+  MAT.quayCap = toon('#f4e8f6', { map: T.quay }); MAT.sandCap = toon('#fff0d8', { map: T.sand }); MAT.bazarCap = toon('#fff4dc', { map: T.bazar }); MAT.darkCap = toon('#c8c8ff', { map: T.dark }); MAT.purpleCap = toon('#f0e4ff', { map: T.purple });
+  MAT.wave = toon('#ffffff', { map: T.wave }); MAT.waveDark = toon('#ffffff', { map: T.waveDark }); MAT.wavePurple = toon('#ffffff', { map: T.wavePurple });
+  MAT.crate = toon('#ffffff', { map: T.crate });
+  MAT.inst = toon('#ffffff'); MAT.instFar = toon('#ffffff');
+  MAT.wood = toon('#6a3a26'); MAT.woodDark = toon('#3a2018'); MAT.rope = toon('#caa472'); MAT.metal = toon('#8a8a9a'); MAT.iron = toon('#3a3442');
+  MAT.gold = toon('#f0b838', { emissive: '#4a2a00' }); MAT.bone = toon('#efe6d6'); MAT.teal = toon('#5ab8c8');
+  MAT.hull = toon('#ffffff', { map: T.hull }); MAT.hullTrim = toon('#9a6a7a'); MAT.hullDark = toon('#2e1626');
+  MAT.sail = toon('#7a2430', { side: THREE.DoubleSide });
+  MAT.clothR = toon('#ffffff', { map: texCloth('#b8282a', '#e8c050', '#3a1a5a', 1), side: THREE.DoubleSide });
+  MAT.clothB = toon('#ffffff', { map: texCloth('#2a4a8a', '#e0d0a0', '#c03030', 2), side: THREE.DoubleSide });
+  MAT.clothG = toon('#ffffff', { map: texCloth('#3a6a3a', '#e8d080', '#8a2020', 3), side: THREE.DoubleSide });
+  MAT.clothP = toon('#ffffff', { map: texCloth('#5a2a7a', '#e0b050', '#2a8a8a', 4), side: THREE.DoubleSide });
+  MAT.spike = toon('#ffffff', { vertexColors: true });
+  MAT.statue = toon('#a890d4'); MAT.statueD = toon('#7a62a8');
+  MAT.window = new THREE.MeshBasicMaterial({ color: '#ffd890', fog: true });
+  MAT.windowG = new THREE.MeshBasicMaterial({ color: '#f4f0a0', fog: true });
+  MAT.shaft = new THREE.MeshBasicMaterial({ map: TX.shaft, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  MAT.fg = toon('#1a0c16');
+}
+
+// ---------------------------------------------------------------- sólidos
+const BOXSTY = { quay: 1, sand: 1, sandC: 1, bazar: 1, dark: 1, purple: 1 };
+function addSolid(x0, y0, x1, y1, style, opt = {}) {
+  const s = { x0, y0, x1, y1, oneway: !!opt.oneway, active: true, style, mesh: null };
+  solids.push(s);
+  const w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, d = opt.depth || 5;
+  if (BOXSTY[style]) {
+    const m = new THREE.Mesh(boxGeoUV(w, h - 0.06, d, 4), MAT[style]); m.position.set(cx, cy - 0.03, 0); m.receiveShadow = true; m.castShadow = true; world.add(m); s.mesh = m;
+    const topM = MAT[style + 'Top'] || MAT.sandTop;
+    const cap = new THREE.Mesh(boxGeoUV(w + 0.3, 0.34, d + 0.35, 2.2), MAT[style + 'Cap'] || topM); cap.position.set(cx, y1 - 0.17 - (solids.length % 3) * 0.008, 0); s.cap = cap; s.capD = d; s.capMat = MAT[style + 'Cap'] || topM; cap.castShadow = cap.receiveShadow = true; world.add(cap);
+    // lascas/pedrinhas quebrando a silhueta
+    const nR = Math.floor(w / 2.2);
+    for (let i = 0; i < nR; i++) {
+      const rx = x0 + rr(0.3, w - 0.3), sc = rr(0.12, 0.32);
+      inst('rubble_' + style, GEO.rock, MAT.inst, [rx, y1 + sc * 0.4, rr(-2.4, -1.2)], [rr(0, 3), rr(0, 3), rr(0, 3)], [sc * 1.3, sc, sc], shade(topM.color.getHexString ? '#' + topM.color.getHexString() : '#999', -0.05));
+    }
+    if (h > 3 && opt.chips !== false) for (let i = 0; i < Math.floor(w / 3); i++) {
+      inst('chip_' + style, GEO.box, MAT.inst, [x0 + rr(0.5, w - 0.5), y1 - rr(0.5, 1.6), d / 2 + 0.05], [0, 0, rr(-0.3, 0.3)], [rr(0.4, 1.1), rr(0.2, 0.5), 0.2], '#' + (MAT[style].map ? topM.color.clone().lerp(new THREE.Color('#ffffff'), 0.15) : MAT[style].color.clone()).multiplyScalar(0.72).getHexString());
+    }
+  } else if (style === 'dock' || style === 'bridge') buildPlanks(s, style === 'bridge');
+  else if (style === 'ledge') {
+    const b = new THREE.Mesh(GEO.box, MAT.wood); b.scale.set(w, 0.28, 2.4); b.position.set(cx, y1 - 0.18, -0.4); b.castShadow = b.receiveShadow = true; world.add(b);
+    for (let i = 0; i <= Math.floor(w / 0.42); i++) inst('ledgeplank', GEO.box, MAT.inst, [x0 + 0.21 + i * 0.42, y1 - 0.05, -0.4], [0, 0, rr(-0.03, 0.03)], [0.38, 0.1, 2.5], rpick(['#8a4a2c', '#7a3e24', '#9a5634']));
+    if (opt.posts !== undefined) {
+      // sem parede atrás: estacas descendo até o chão, com travessas em X
+      for (const bx of [x0 + 0.45, x1 - 0.45]) for (const bz of [-1.3, 0.5]) beam(world, [bx, y1 - 0.25, bz], [bx + (bx < cx ? -0.15 : 0.15), opt.posts, bz], 0.13, MAT.woodDark);
+      for (const bz of [-1.3, 0.5]) { beam(world, [x0 + 0.45, y1 - 0.4, bz], [x1 - 0.45, Math.max(opt.posts, y1 - 2.6), bz], 0.07, MAT.woodDark); beam(world, [x1 - 0.45, y1 - 0.4, bz], [x0 + 0.45, Math.max(opt.posts, y1 - 2.6), bz], 0.07, MAT.woodDark); }
+    } else for (const bx of [x0 + 0.6, x1 - 0.6]) { beam(world, [bx, y1 - 0.25, -1.5], [bx, y1 - 1.6, -3], 0.12, MAT.woodDark); beam(world, [bx, y1 - 0.25, 0.7], [bx, y1 - 0.25, -3], 0.1, MAT.woodDark); }
+  } else if (style === 'block' || style === 'crumble') {
+    const g = new THREE.Group(); g.position.set(cx, cy, 0); world.add(g); s.mesh = g;
+    const m = new THREE.Mesh(boxGeoUV(w, h - 0.3, 3.6, 2), style === 'crumble' ? MAT.sandC : MAT.sand); m.position.y = -0.15; m.castShadow = m.receiveShadow = true; g.add(m);
+    const n = Math.max(2, Math.round(w / 1.1));
+    for (let i = 0; i < n; i++) { const sw = w / n; const sl = new THREE.Mesh(GEO.box, MAT.sandTop); sl.scale.set(sw - 0.04, 0.32 + rr(0, 0.12), 3.8 + rr(-0.2, 0.2)); sl.position.set(-w / 2 + sw * (i + 0.5), h / 2 - sl.scale.y / 2 - rr(0, 0.03), rr(-0.1, 0.1)); sl.rotation.z = rr(-0.04, 0.04); sl.castShadow = sl.receiveShadow = true; g.add(sl); }
+    if (style === 'crumble') { s.crumble = { state: 'idle', t: 0, vy: 0, base: g.position.clone() }; crumbles.push(s); }
+  } else if (style === 'crate') {
+    const m = new THREE.Mesh(boxGeoUV(w, h, 1.5, 1.4), MAT.crate); m.position.set(cx, cy, 0); m.rotation.y = rr(-0.08, 0.08); m.castShadow = m.receiveShadow = true; world.add(m); s.mesh = m;
+  }
+  return s;
+}
+function buildPlanks(s, bridge) {
+  const { x0, x1, y1 } = s; const depth = bridge ? 2.6 : 4.6; const step = bridge ? 0.42 : 0.36;
+  const cols = bridge ? ['#7a4a2e', '#6a3e26', '#8a5634', '#5e3420'] : ['#8a3226', '#9c4030', '#7a2a22', '#a84a36', '#6e2820', '#93402a'];
+  for (let x = x0 + step / 2; x < x1; x += step) {
+    inst(bridge ? 'bplank' : 'dplank', GEO.box, MAT.inst, [x, y1 - 0.1 + rr(-0.03, 0.01), rr(-0.12, 0.12)], [rr(-0.03, 0.03), rr(-0.06, 0.06), rr(-0.05, 0.05)], [step * (bridge ? 0.78 : 0.9), 0.17, depth + rr(-0.3, 0.2)], rpick(cols));
+  }
+  if (!bridge) {
+    for (const z of [-2.0, 2.0]) inst('stringer', GEO.box, MAT.inst, [(x0 + x1) / 2, y1 - 0.32, z], null, [x1 - x0, 0.28, 0.3], '#3a1e16');
+    for (let x = x0 + 0.4; x < x1; x += 3.2) for (const z of [-2.1, 2.1]) {
+      inst('post', GEO.cyl6, MAT.inst, [x, y1 - 6.5, z], [rr(-0.03, 0.03), 0, rr(-0.03, 0.03)], [0.17, 13, 0.17], '#4a2a1e');
+      inst('postTie', GEO.tie, MAT.inst, [x, y1 - 0.6, z], [Math.PI / 2, 0, 0], [0.22, 0.22, 0.22], '#caa472');
+    }
+    for (let x = x0 + 0.4; x + 3.2 < x1; x += 3.2) inst('brace', GEO.box, MAT.inst, [x + 1.6, y1 - 1.9, 2.15], [0, 0, 0.62], [3.6, 0.16, 0.14], '#3a1e16');
+  } else {
+    const n = Math.ceil((x1 - x0) / 0.8);
+    for (const z of [-1.35, 1.35]) {
+      const pts = []; for (let i = 0; i <= n; i++) { const t = i / n; pts.push([x0 + t * (x1 - x0), y1 + 1.05 - Math.sin(t * Math.PI) * 0.45, z]); }
+      for (let i = 0; i < n; i++) beam(world, pts[i], pts[i + 1], 0.04, MAT.rope);
+      for (let i = 0; i <= n; i += 2) beam(world, pts[i], [pts[i][0], y1, z], 0.025, MAT.rope);
+      for (const e of [0, n]) beam(world, [pts[e][0], y1 - 0.4, z], [pts[e][0], y1 + 1.5, z], 0.12, MAT.woodDark);
+    }
+    for (const z of [-1.3, 1.3]) inst('bstring', GEO.box, MAT.inst, [(x0 + x1) / 2, y1 - 0.25, z], null, [x1 - x0, 0.12, 0.12], '#3a2418');
+  }
+}
+
+// ---------------------------------------------------------------- espinhos
+const _spikeGeos = {};
+function getSpikeGeo(kind = 'spike') {
+  if (_spikeGeos[kind]) return _spikeGeos[kind];
+  const g = new THREE.ConeGeometry(0.26, 1.5, 6, 6); g.translate(0, 0.75, 0);
+  const pos = g.attributes.position, col = [];
+  const thorn = kind === 'thorn';
+  const white = new THREE.Color(thorn ? '#3a6a2a' : '#ece6e2'), red = new THREE.Color(thorn ? '#24461c' : '#c8242a'), blood = new THREE.Color(thorn ? '#d83a5a' : '#7a0e14');
+  for (let i = 0; i < pos.count; i++) { const t = pos.getY(i) / 1.5; const c = t > 0.72 ? blood : (t > 0.32 && t < 0.48) ? red : (t > 0.12 && t < 0.18) ? red : white; col.push(c.r, c.g, c.b); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); _spikeGeos[kind] = g; return g;
+}
+function addSpikes(x0, x1, y, kind = 'spike') {
+  const geo = getSpikeGeo(kind);
+  for (let z = -2.2; z <= 2.4; z += 0.62) for (let x = x0 + 0.2; x < x1 - 0.1; x += 0.46) {
+    const s = rr(0.8, 1.35);
+    inst('spike' + kind, geo, MAT.spike, [x + rr(-0.12, 0.12), y - 0.05, z + rr(-0.15, 0.15)], [rr(-0.15, 0.15), rr(0, 3), rr(-0.15, 0.15)], [1, s, 1], null);
+  }
+  if (kind === 'spike') for (let i = 0; i < (x1 - x0) / 3; i++) inst('bones', GEO.sphLo, MAT.inst, [rr(x0, x1), y + 0.1, rr(-1.5, 2)], null, [0.16, 0.14, 0.15], '#e8e0d0');
+  hazards.push({ x0, y0: y - 3, x1, y1: y + 1.05, kind: 'spike', dmg: 20 });
+}
+
+// ---------------------------------------------------------------- plataformas móveis
+const movers = [];
+const ZIPS = [];
+function addMover(x, y, w, dx, dy, period, phase = 0, look = 'wood') {
+  const s = addSolid(x - w / 2, y - 0.5, x + w / 2, y, 'none'); s.temp = true;
+  s.mover = { bx: x, by: y, dx, dy, period, phase, w };
+  const g = new THREE.Group(); g.position.set(x, y, 0); world.add(g); s.g = g;
+  if (look === 'wood') {
+    for (let i = 0; i < Math.round(w / 0.4); i++) part(g, GEO.box, toonC(rpick(['#8a4a2c', '#7a3e24', '#9a5634'])), [-w / 2 + 0.2 + i * 0.4, -0.12, 0], [0.37, 0.24, 2.6], [0, rr(-0.05, 0.05), rr(-0.03, 0.03)]);
+    for (const z of [-1.1, 1.1]) part(g, GEO.box, MAT.woodDark, [0, -0.36, z], [w, 0.18, 0.2]);
+    for (const sx of [-1, 1]) for (const z of [-1.1, 1.1]) beam(g, [sx * (w / 2 - 0.2), 0, z], [sx * 0.3, 16, z * 0.3], 0.035, MAT.iron);
+  } else {
+    part(g, GEO.box, MAT.purpleTop || MAT.metal, [0, -0.25, 0], [w, 0.5, 3.2]);
+    part(g, GEO.box, MAT.iron, [0, -0.6, 0], [w * 0.8, 0.3, 2.6]);
+    const rune = new THREE.Mesh(GEO.box, new THREE.MeshBasicMaterial({ color: '#6af0ff' })); rune.scale.set(w * 0.6, 0.06, 0.05); rune.position.set(0, -0.25, 1.62); g.add(rune);
+    const gs = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glow, color: '#6af0ff', transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false })); gs.scale.set(3, 1.5, 1); gs.position.set(0, -0.6, 1); gs.layers.set(LAYER_FX); g.add(gs);
+  }
+  movers.push(s); return s;
+}
+function updateMovers(t, riders) {
+  for (const s of movers) {
+    const m = s.mover; const k = (1 - Math.cos((t / m.period + m.phase) * TAU)) / 2;
+    const nx = m.bx + m.dx * k, ny = m.by + m.dy * k;
+    const ddx = nx - (s.x0 + s.x1) / 2, ddy = ny - s.y1;
+    s.x0 += ddx; s.x1 += ddx; s.y0 += ddy; s.y1 += ddy; s.g.position.set(nx, ny, 0);
+    for (const r of riders) if (r && !r.dead && r.onGround && r.ground === s) { r.x += ddx; r.y = s.y1; }
+  }
+}
+
+// ---------------------------------------------------------------- portões (pilares de pedra que sobem)
+function addGate(x, y0, h, matKey) {
+  const s = addSolid(x - 0.55, y0, x + 0.55, y0 + h, 'none'); s.active = false;
+  const g = new THREE.Group(); world.add(g);
+  const m = new THREE.Mesh(boxGeoUV(1.1, h, 4.2, 3), MAT[matKey]); m.position.y = h / 2; m.castShadow = true; g.add(m);
+  const glowM = new THREE.MeshBasicMaterial({ color: '#ff3a2a', fog: false });
+  for (let i = 0; i < 4; i++) { const r = new THREE.Mesh(GEO.box, glowM); r.scale.set(0.5, 0.5, 0.06); r.rotation.z = Math.PI / 4; r.position.set(0, 1.5 + i * 2.4, 2.13); g.add(r); }
+  for (let i = 0; i < 5; i++) { const sp = new THREE.Mesh(GEO.cone, MAT.iron); sp.scale.set(0.18, 0.7, 0.18); sp.position.set(0, h + 0.3, -1.8 + i * 0.9); g.add(sp); }
+  g.position.set(x, y0 - h - 0.2, 0);
+  const hz = { x0: x - 0.45, x1: x + 0.45, y0: y0 - 0.2, y1: y0 + 0.4, kind: 'spike', dmg: 5, noRespawn: true, cx: x, playerOnly: true, active: true }; hazards.push(hz);
+  const gate = { s, g, x, y0, h, closed: false, cur: 0, hz };
+  gates.push(gate); return gate;
+}
+function setGate(gate, closed) { if (gate.closed === closed) return; gate.closed = closed; gate.s.active = closed; SFX.gate(); shake(0.35); }
+
+// ---------------------------------------------------------------- cenário: utilitários
+function glowSprite(x, y, z, color, size, opacity = 0.8) {
+  const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glow, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  m.position.set(x, y, z); m.scale.set(size, size, 1); m.layers.set(LAYER_FX); world.add(m); return m;
+}
+function lightShaft(x, y, z, w, h, rot, color = '#fff2d0', op = 0.16) {
+  const mat = MAT.shaft.clone(); mat.color.set(color); mat.opacity = op;
+  const m = new THREE.Mesh(GEO.plane, mat); m.scale.set(w, h, 1); m.position.set(x, y - h / 2, z); m.rotation.z = rot; m.layers.set(LAYER_FX); world.add(m);
+  animated.push((t) => { mat.opacity = op * (0.75 + Math.sin(t * 0.7 + x) * 0.25); });
+}
+function crateDecor(x, y, z, s = 1.2, rot = 0) { inst('crateD', GEO.box, MAT.crate, [x, y + s / 2, z], [0, rot, 0], s); }
+function barrel(x, y, z, s = 1) {
+  inst('barrel', GEO.cyl, MAT.inst, [x, y + 0.6 * s, z], null, [0.45 * s, 1.2 * s, 0.45 * s], rpick(['#7a4428', '#6a3a22', '#8a4e2e']));
+  for (const by of [0.25, 0.95]) inst('barrelBand', GEO.cyl, MAT.inst, [x, y + by * s, z], null, [0.47 * s, 0.1 * s, 0.47 * s], '#2a2028');
+}
+function pole(x, y, z, h, mat = MAT.woodDark, r = 0.1) { const p = part(world, GEO.cyl6, mat, [x, y + h / 2, z], [r, h, r]); return p; }
+function banner(x, y, z, w, h, mat, sway = 1) {
+  const g = new THREE.Group(); g.position.set(x, y, z); world.add(g);
+  beam(g, [-w / 2 - 0.2, 0, 0], [w / 2 + 0.2, 0, 0], 0.07, MAT.woodDark);
+  const geo = new THREE.PlaneGeometry(w, h, 4, 6); geo.translate(0, -h / 2, 0);
+  const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { if (p.getY(i) < -h + 0.01) { const xx = p.getX(i); p.setY(i, -h + (Math.abs(Math.sin(xx * 9)) * 0.35)); } }
+  const m = new THREE.Mesh(geo, mat); m.castShadow = true; g.add(m);
+  const ph = R() * 6;
+  animated.push((t) => { m.rotation.x = Math.sin(t * 1.3 + ph) * 0.08 * sway; m.rotation.y = Math.sin(t * 0.9 + ph) * 0.06 * sway; });
+  return g;
+}
+function crescentStaff(x, y, z, h = 4.5) {
+  pole(x, y, z, h, MAT.gold, 0.06);
+  const c = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.07, 6, 16, Math.PI * 1.4), MAT.gold); c.position.set(x, y + h + 0.3, z); c.rotation.z = Math.PI * 1.3; world.add(c);
+}
+function lampPost(x, y, z) {
+  pole(x, y, z, 3.4, MAT.woodDark, 0.12);
+  beam(world, [x, y + 3.3, z], [x + 0.7, y + 3.3, z], 0.06, MAT.woodDark);
+  const l = part(world, GEO.box, MAT.iron, [x + 0.7, y + 2.85, z], [0.32, 0.45, 0.32]);
+  const glass = new THREE.Mesh(GEO.box, new THREE.MeshBasicMaterial({ color: '#ffcf70' })); glass.scale.set(0.24, 0.34, 0.34); glass.position.copy(l.position); world.add(glass);
+  const gs = glowSprite(x + 0.7, y + 2.85, z + 0.3, '#ffa040', 2.6, 0.7);
+  animated.push((t) => { gs.material.opacity = 0.6 + Math.sin(t * 9 + x) * 0.08 + Math.sin(t * 23 + x) * 0.05; });
+}
+function brazier(x, y, z, kind = 'fire', s = 1) {
+  const pts = [[0, 0], [0.18, 0], [0.12, 0.25], [0.12, 0.7], [0.4, 0.82], [0.48, 1.0], [0.42, 1.04]].map(([a, b]) => new THREE.Vector2(a * s, b * s));
+  const m = new THREE.Mesh(new THREE.LatheGeometry(pts, 12), MAT.iron); m.position.set(x, y, z); m.castShadow = true; world.add(m);
+  const em = { x, y: y + 1.0 * s, z: z + 0.1, kind, rate: 22 * s, acc: 0, on: kind !== 'off', size: s };
+  emitters.push(em);
+  em.glow = glowSprite(x, y + 1.3 * s, z + 0.2, kind === 'green' ? '#40ff80' : kind === 'blue' ? '#4a8aff' : '#ff8a30', 4 * s, kind === 'off' ? 0 : 0.6);
+  return em;
+}
+function pot(x, y, z = 0) {
+  const pts = [[0, 0], [0.18, 0.02], [0.28, 0.16], [0.31, 0.36], [0.24, 0.58], [0.13, 0.68], [0.14, 0.8], [0.19, 0.84]].map(([a, b]) => new THREE.Vector2(a, b));
+  const g = new THREE.Group(); g.position.set(x, y, z); world.add(g);
+  const col = rpick(['#c8703e', '#b85a34', '#d4884a']);
+  const m = new THREE.Mesh(new THREE.LatheGeometry(pts, 12), toonC(col)); m.castShadow = true; g.add(m);
+  const band = new THREE.Mesh(GEO.cyl, toonC('#3a1a2a')); band.scale.set(0.315, 0.06, 0.315); band.position.y = 0.36; g.add(band);
+  const b = { kind: 'pot', x, y, w: 0.6, h: 0.85, g, hp: 1, dead: false, col };
+  breakables.push(b); return b;
+}
+function chest(x, y) {
+  const g = new THREE.Group(); g.position.set(x, y, -0.4); world.add(g);
+  part(g, GEO.box, MAT.wood, [0, 0.4, 0], [1.4, 0.8, 0.9]);
+  const lid = new THREE.Group(); lid.position.set(0, 0.8, -0.45); g.add(lid);
+  part(lid, GEO.box, MAT.wood, [0, 0.12, 0.45], [1.42, 0.26, 0.92]);
+  part(lid, GEO.box, MAT.gold, [0, 0.12, 0.45], [1.46, 0.08, 0.96]);
+  for (const bx of [-0.5, 0.5]) part(g, GEO.box, MAT.gold, [bx, 0.4, 0], [0.12, 0.84, 0.94]);
+  part(g, GEO.box, MAT.gold, [0, 0.62, 0.47], [0.22, 0.26, 0.06]);
+  const gs = glowSprite(x, y + 1, 0.6, '#ffd060', 3, 0.35);
+  const b = { kind: 'chest', x, y, w: 1.4, h: 1, g, lid, hp: 1, dead: false, glow: gs };
+  breakables.push(b); return b;
+}
+function checkpoint(x, y) {
+  const g = new THREE.Group(); g.position.set(x, y, -1.2); world.add(g);
+  part(g, GEO.cyl6, MAT.iron, [0, 0.9, 0], [0.09, 1.8, 0.09]);
+  for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; beam(g, [Math.cos(a) * 0.5, 0, Math.sin(a) * 0.5], [0, 0.6, 0], 0.05, MAT.iron); }
+  const em = brazier(x, y + 1.6, -1.2, 'off', 0.8);
+  const c = { x, y, on: false, em, g };
+  checkpoints.push(c); return c;
+}
+function staticCoin(x, y) { staticCoins.push({ x, y }); }
+function coinArc(x0, x1, y, h, n) { for (let i = 0; i < n; i++) { const t = n === 1 ? 0.5 : i / (n - 1); staticCoin(lerp(x0, x1, t), y + Math.sin(t * Math.PI) * h); } }
+
+// humanoide-estátua (relevo do pátio)
+function statueFigure(x, y, z, s, pose, mat) {
+  const rig = buildHumanoid({ skin: '#a890d4', top: '#a890d4', pants: '#a890d4', boots: '#a890d4', cloth: '#a890d4', wrap: '#a890d4', shared: mat });
+  rig.root.position.set(x, y, z); rig.root.scale.setScalar(s); rig.body.rotation.y = pose.ry || 0;
+  const P = basePose(); Object.assign(P, pose.p || {}); applyPose(rig, P, 1); world.add(rig.root);
+  if (pose.robe) part(rig.hips, GEO.cone, mat, [0, -0.45, 0], [0.32, 0.95, 0.3]);
+  if (pose.shield || pose.spear) {
+    // escudo e lança posicionados no mundo (a orientação da mão deixava o escudo deitado como um chapéu)
+    world.updateMatrixWorld(true); const v = new THREE.Vector3();
+    if (pose.shield) {
+      rig.handL.getWorldPosition(v); const dir = Math.sign(-(pose.ry || 0)) || 1;
+      const sh = new THREE.Group(); sh.position.set(v.x - dir * 0.12, v.y - 0.05, v.z + 0.22); world.add(sh);
+      sh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-dir * 0.55, 0, 0.83).normalize());
+      part(sh, GEO.cyl, mat, [0, 0, 0], [0.48 * s / 1.7, 0.07, 0.48 * s / 1.7]); part(sh, GEO.tie, mat, [0, 0.04, 0], [0.42 * s / 1.7, 0.42 * s / 1.7, 0.42 * s / 1.7], [Math.PI / 2, 0, 0]);
+      part(sh, GEO.sph, mat, [0, 0.06, 0], [0.11, 0.07, 0.11]);
+    }
+    if (pose.spear) {
+      rig.handR.getWorldPosition(v);
+      beam(world, [v.x + 0.05, y + 0.05, v.z + 0.05], [v.x - 0.05, v.y + 2.2 * s / 1.7, v.z + 0.05], 0.045, mat);
+      part(world, GEO.cone, mat, [v.x - 0.055, v.y + 2.2 * s / 1.7 + 0.22, v.z + 0.05], [0.1, 0.45, 0.06]);
+    }
+  }
+  if (pose.bowl) part(rig.handR, GEO.sph, mat, [0, 0.05, 0.12], [0.16, 0.08, 0.16]);
+  if (pose.hat) part(rig.head, GEO.cone, mat, [0, 0.16, 0], [0.16, 0.28, 0.16]);
+  return rig;
+}
+
+// estátua equestre: cavalo empinando a pata dianteira, cavaleiro erguendo um orbe
+const _taperC = new Map();
+function limbT(g, a, b, ra, rb, mat) {
+  const k = ra + '_' + rb; if (!_taperC.has(k)) _taperC.set(k, new THREE.CylinderGeometry(rb, ra, 1, 14, 1));
+  const m = beam(g, a, b, 1, mat, _taperC.get(k)); m.scale.set(1, m.scale.y, 1);
+  part(g, GEO.sph, mat, a, [ra, ra, ra]); part(g, GEO.sph, mat, b, [rb, rb, rb]);
+  return m;
+}
+function equestrianStatue(x, y, z, M) {
+  const hg = new THREE.Group(); hg.position.set(x, y, z); world.add(hg);
+  // pedestal
+  part(hg, GEO.box, M, [0.1, 0.2, 0], [5.4, 0.4, 1.9]); part(hg, GEO.box, M, [0.1, 0.47, 0], [5.0, 0.14, 1.7]);
+  const Y = 0.54;
+  // tronco: peito, barril, garupa
+  part(hg, GEO.sph, M, [-1.1, Y + 2.45, 0], [0.82, 0.88, 0.62]);
+  part(hg, GEO.sph, M, [0.05, Y + 2.35, 0], [1.45, 0.76, 0.6]);
+  part(hg, GEO.sph, M, [1.15, Y + 2.48, 0], [0.86, 0.86, 0.64]);
+  part(hg, GEO.sph, M, [0.05, Y + 2.05, 0], [1.05, 0.5, 0.5]); // ventre
+  // pescoço arqueado + crina
+  limbT(hg, [-1.35, Y + 2.85, 0], [-1.85, Y + 3.75, 0], 0.5, 0.36, M);
+  limbT(hg, [-1.85, Y + 3.75, 0], [-2.05, Y + 4.35, 0], 0.36, 0.3, M);
+  for (let i = 0; i < 7; i++) { const t = i / 6; part(hg, GEO.box, M, [-1.22 - t * 0.78, Y + 3.25 + t * 1.25, 0], [0.22, 0.42, 0.16], [0, 0, 0.55 - t * 0.45]); }
+  part(hg, GEO.box, M, [-2.2, Y + 4.55, 0], [0.18, 0.3, 0.2], [0, 0, 0.6]); // topete
+  // cabeça (inclinada para baixo, focinho à frente)
+  part(hg, GEO.sph, M, [-2.2, Y + 4.25, 0], [0.34, 0.3, 0.26]);
+  limbT(hg, [-2.25, Y + 4.2, 0], [-2.78, Y + 3.62, 0], 0.27, 0.17, M);
+  part(hg, GEO.sph, M, [-2.82, Y + 3.58, 0], [0.2, 0.18, 0.18]);
+  for (const zz of [-0.09, 0.09]) { part(hg, GEO.cone, M, [-2.05, Y + 4.6, zz], [0.07, 0.32, 0.06], [0, 0, 0.35]); part(hg, GEO.sph, M, [-2.9, Y + 3.62, zz * 1.4], [0.045, 0.045, 0.045]); }
+  // pernas (osso fino, articulações marcadas, cascos)
+  const hoof = (p) => part(hg, GEO.cyl, M, [p[0] - 0.03, p[1] - 0.12, p[2]], [0.17, 0.24, 0.17]);
+  const leg = (pts, r) => { for (let i = 0; i < pts.length - 1; i++) limbT(hg, pts[i], pts[i + 1], r[i], r[i + 1], M); hoof(pts[pts.length - 1]); };
+  // dianteira esquerda erguida (passo de desfile)
+  leg([[-1.2, Y + 2.15, 0.3], [-1.55, Y + 1.55, 0.3], [-1.95, Y + 1.25, 0.3], [-1.8, Y + 0.85, 0.3]], [0.26, 0.15, 0.11, 0.12]);
+  // dianteira direita apoiada
+  leg([[-1.05, Y + 2.1, -0.3], [-1.15, Y + 1.15, -0.3], [-1.12, Y + 0.45, -0.3], [-1.2, Y + 0.24, -0.3]], [0.27, 0.15, 0.11, 0.12]);
+  // traseiras: coxa forte, jarrete para trás
+  leg([[1.3, Y + 2.25, 0.32], [1.15, Y + 1.45, 0.32], [1.55, Y + 0.95, 0.32], [1.45, Y + 0.38, 0.32], [1.5, Y + 0.24, 0.32]], [0.38, 0.2, 0.13, 0.11, 0.12]);
+  leg([[1.35, Y + 2.25, -0.32], [1.4, Y + 1.4, -0.32], [1.9, Y + 0.95, -0.32], [1.95, Y + 0.38, -0.32], [2.0, Y + 0.24, -0.32]], [0.38, 0.2, 0.13, 0.11, 0.12]);
+  // cauda em arco
+  limbT(hg, [1.9, Y + 2.85, 0], [2.3, Y + 2.55, 0], 0.17, 0.2, M);
+  limbT(hg, [2.3, Y + 2.55, 0], [2.48, Y + 1.85, 0], 0.2, 0.15, M);
+  limbT(hg, [2.48, Y + 1.85, 0], [2.4, Y + 1.25, 0], 0.15, 0.06, M);
+  // manta e sela
+  part(hg, GEO.cyl, M, [0.05, Y + 2.5, 0], [0.66, 1.05, 0.64], [Math.PI / 2, 0, 0]);
+  part(hg, GEO.box, M, [0.1, Y + 3.12, 0], [0.95, 0.16, 0.86]);
+  part(hg, GEO.box, M, [-0.38, Y + 3.3, 0], [0.12, 0.3, 0.5]); part(hg, GEO.box, M, [0.55, Y + 3.25, 0], [0.12, 0.24, 0.6]);
+  // cavaleiro: sentado, olhando à frente, orbe erguido
+  const rider = statueFigure(x + 0.05, y + 3.0, z, 1.75, { ry: -Math.PI / 2 + 0.2, p: { hipL: [-1.25, 0, 0.55], hipR: [-1.25, 0, -0.55], knL: 1.3, knR: 1.3, shR: [-0.3, 0, -0.2], elR: -0.4, shL: [-0.75, 0, 0.35], elL: -1.05, spine: [-0.05, 0, 0] }, hat: true }, M);
+  world.updateMatrixWorld(true);
+  const hp = new THREE.Vector3(); rider.hips.getWorldPosition(hp); rider.root.position.y += (y + Y + 3.28) - hp.y; rider.root.position.x += (x + 0.08) - hp.x;
+  part(rider.spine, GEO.cone, M, [0, 0.12, -0.17], [0.34, 0.8, 0.12], [-0.22, 0, 0]); // manto
+  world.updateMatrixWorld(true);
+  const hl = new THREE.Vector3(); rider.handL.getWorldPosition(hl); hg.worldToLocal(hl);
+  // braço direito erguido segurando o orbe (montado à mão: fica sempre visível no relevo)
+  rider.shR.visible = false;
+  const sh = new THREE.Vector3(); rider.shR.getWorldPosition(sh); hg.worldToLocal(sh);
+  const el = [sh.x - 0.45, sh.y + 0.5, sh.z + 0.2], hd = [sh.x - 0.75, sh.y + 1.12, sh.z + 0.3];
+  limbT(hg, [sh.x, sh.y, sh.z], el, 0.13, 0.1, M); limbT(hg, el, hd, 0.1, 0.085, M);
+  part(hg, GEO.sph, M, [hd[0], hd[1] + 0.12, hd[2]], [0.11, 0.13, 0.11]);
+  part(hg, GEO.sph, M, [hd[0] - 0.02, hd[1] + 0.42, hd[2]], [0.3, 0.3, 0.3]);
+  part(hg, GEO.cyl, M, [hd[0] - 0.02, hd[1] + 0.42, hd[2]], [0.34, 0.05, 0.34]);
+  for (const zz of [-0.17, 0.17]) beam(hg, [hl.x, hl.y, hl.z], [-2.6, Y + 3.72, zz], 0.025, M); // rédeas
+  return hg;
+}
+
+// ---------------------------------------------------------------- cenários por zona
+function buildCity(x0, x1, z, yb, color, seed, hMin, hMax, lit = 0) {
+  const rnd = mulberry(seed); let x = x0; const mat = MAT.instFar; const key = 'city' + z;
+  // base contínua: os prédios nascem de um chão, nada fica flutuando
+  inst(key + 'g', GEO.box, mat, [(x0 + x1) / 2 + 4, yb - 20 + 1.2, z + 2], null, [x1 - x0 + 16, 40, 6], shade(color, -0.03), { cast: false });
+  while (x < x1) {
+    const w = 2.5 + rnd() * 5, h = hMin + rnd() * (hMax - hMin), c = shade(color, (rnd() - 0.5) * 0.06), bz = z + rnd() * 4;
+    inst(key, GEO.box, mat, [x + w / 2, yb + h / 2, bz], null, [w, h, 4], c, { cast: false });
+    if (lit) for (let wx = x + 0.9; wx < x + w - 0.6; wx += 1.3) for (let wy = yb + 1.5; wy < yb + h - 1; wy += 2.2) if (rnd() < lit) inst('cityLit' + z, GEO.box, MAT.lit, [wx, wy, bz + 2.06], null, [0.5, 0.8, 0.1], null, { cast: false });
+    if (rnd() < 0.4) inst(key + 'd', GEO.sph, mat, [x + w / 2, yb + h, z + 2], null, [w * 0.42, w * 0.5, w * 0.42], c, { cast: false });
+    if (rnd() < 0.25) { const mh = h + 6 + rnd() * 8; inst(key + 'm', GEO.cyl6, mat, [x + w * 0.2, yb + mh / 2, z + 1], null, [0.5, mh, 0.5], c, { cast: false }); inst(key + 'mc', GEO.cone, mat, [x + w * 0.2, yb + mh + 0.8, z + 1], null, [0.7, 1.8, 0.7], c, { cast: false }); }
+    if (rnd() < 0.3) for (let i = 0; i < 3; i++) inst(key + 'b', GEO.box, mat, [x + w * (0.2 + i * 0.3), yb + h + 0.35, z + 2], null, [0.4, 0.7, 4.2], c, { cast: false });
+    x += w + rnd() * 1.5;
+  }
+}
+function buildShip(cx, cz) {
+  const g = new THREE.Group(); g.position.set(cx, -6.5, cz); world.add(g);
+  const s = new THREE.Shape();
+  s.moveTo(-26, 9); s.lineTo(24, 9); s.quadraticCurveTo(31, 9.5, 33, 14); s.lineTo(35.5, 14.2);
+  s.quadraticCurveTo(34, 4, 26, -2); s.quadraticCurveTo(0, -5.5, -24, -2); s.quadraticCurveTo(-31, 2, -33, 10);
+  s.quadraticCurveTo(-34.5, 14, -32, 17.5); s.lineTo(-29.6, 16.6); s.quadraticCurveTo(-29.5, 11, -26, 9);
+  const geo = new THREE.ExtrudeGeometry(s, { depth: 11, bevelEnabled: true, bevelThickness: 0.4, bevelSize: 0.4, bevelSegments: 1, curveSegments: 18 }); geo.translate(0, 0, -5.5);
+  const hull = new THREE.Mesh(geo, MAT.hull); hull.castShadow = hull.receiveShadow = true; g.add(hull);
+  // amurada decorada
+  for (let x = -25; x < 24; x += 3.1) {
+    part(g, GEO.box, MAT.hullTrim, [x + 1.5, 10.0, 5.6], [3.0, 1.9, 0.3]);
+    part(g, GEO.box, MAT.hullDark, [x + 1.5, 10.0, 5.78], [0.7, 0.7, 0.08], [0, 0, Math.PI / 4]);
+  }
+  part(g, GEO.box, MAT.hullDark, [-1, 11.1, 5.6], [52, 0.35, 0.5]);
+  part(g, GEO.box, MAT.hullDark, [-1, 5.2, 5.75], [56, 0.6, 0.3]);
+  // mastros, vergas, cordas, velas rasgadas
+  for (const [mx, mh] of [[-12, 30], [6, 34], [21, 26]]) {
+    part(g, GEO.cyl6, MAT.hullDark, [mx, 9 + mh / 2, 0], [0.55, mh, 0.55]);
+    part(g, GEO.cyl6, MAT.hullDark, [mx, 9 + mh * 0.78, 0], [0.3, 16, 0.3], [0, 0, Math.PI / 2]);
+    beam(g, [mx, 9 + mh, 0], [-30, 11, 4], 0.12, MAT.hullDark); beam(g, [mx, 9 + mh, 0], [30, 11, 4], 0.12, MAT.hullDark);
+    beam(g, [mx, 9 + mh * 0.9, 0], [mx - 9, 10, 5], 0.08, MAT.hullDark);
+    const sh = new THREE.Shape(); sh.moveTo(-7, 0); sh.lineTo(7, 0); sh.lineTo(6, -6); sh.lineTo(4, -4.5); sh.lineTo(2.5, -8); sh.lineTo(0, -5.5); sh.lineTo(-2, -9); sh.lineTo(-4, -6); sh.lineTo(-6.5, -7);
+    const sail = new THREE.Mesh(new THREE.ShapeGeometry(sh), MAT.sail); sail.position.set(mx, 9 + mh * 0.78 - 0.2, 0.4); sail.rotation.y = 0.1; sail.castShadow = true; g.add(sail);
+    animated.push((t) => { sail.rotation.x = Math.sin(t * 0.8 + mx) * 0.05; });
+  }
+  // destroços no convés
+  const wheel = new THREE.Group(); wheel.position.set(10, 12.5, 2); wheel.rotation.set(0.3, 0.2, 0.5); g.add(wheel);
+  part(wheel, new THREE.TorusGeometry(3, 0.35, 6, 18), MAT.gold, [0, 0, 0]);
+  for (let i = 0; i < 6; i++) part(wheel, GEO.cyl6, MAT.gold, [0, 0, 0], [0.15, 6, 0.15], [0, 0, i * Math.PI / 6]);
+  statueFigure(cx - 14, 2.6, cz + 1, 2.2, { p: { shL: [-0.4, 0, 0.3], shR: [-2.6, 0, -0.3], elR: -0.4 }, robe: true, hat: true }, MAT.hullTrim);
+  for (let i = 0; i < 8; i++) inst('swordsDeck', GEO.box, MAT.inst, [cx + rr(-20, 18), 3.2 + rr(0, 1), cz + rr(2, 5)], [0, 0, rr(-0.5, 0.5)], [0.12, 2.2, 0.12], '#4a4050');
+}
+
+function decorZone1() {
+  buildCity(-60, 140, -120, -4, '#5a1a2a', 1, 6, 22);
+  buildCity(-40, 120, -75, -3, '#6a2430', 2, 4, 14);
+  buildShip(52, -24);
+  addWater(-14, 100, -1.9);
+  // cais de fundo
+  for (let x = -10; x < 96; x += 0.5) inst('bgdock', GEO.box, MAT.inst, [x, -0.6, -9], [0, 0, rr(-0.05, 0.05)], [0.45, 0.16, 3.4], rpick(['#6a2a22', '#7a3226', '#5a2420']), { cast: false });
+  for (let x = -10; x < 96; x += 3) inst('bgpost', GEO.cyl6, MAT.inst, [x, -4, -7.4], null, [0.16, 8, 0.16], '#3a1e16', { cast: false });
+  for (let i = 0; i < 22; i++) crateDecor(rr(-8, 94), -0.5, rr(-10, -8), rr(0.9, 1.6), rr(0, 1));
+  // primeiro plano: estacas escuras na água
+  for (let x = -6; x < 100; x += rr(7, 13)) { { const ph = rr(2.5, 3.6); inst('fgpost', GEO.cyl6, MAT.fg, [x, -3.2 - (3.6 - ph) / 2 + ph / 2 - 1.8, 6.5], [0, 0, rr(-0.12, 0.12)], [0.22, ph + 3.6, 0.22], null, { cast: false }); } }
+  // adereços no cais
+  for (const x of [13, 34, 58]) lampPost(x, 0, -1.8);
+  lampPost(-6, 0, -1.8); lampPost(84, 2.5, -1.8);
+  for (const [x, y] of [[-8, 0], [21, 0], [22, 0], [52, 0], [71, 2.5], [93, 2.5]]) barrel(x, y, rr(-2.2, -1.4), rr(0.85, 1));
+  for (const [x, y] of [[-3, 0], [37, 0], [46, 0], [80, 2.5]]) crateDecor(x, y, -1.9, rr(1, 1.3), rr(-0.3, 0.3));
+  for (const x of [26, 49]) { const c = part(world, new THREE.TorusGeometry(0.4, 0.13, 6, 14), MAT.rope, [x, 0.13, -1.5], [1, 1, 1], [Math.PI / 2, 0, 0]); c.scale.set(1, 1, 0.6); }
+  // cais elevado (68-96): bandeiras e estandartes
+  banner(74, 7.5, -2.4, 1.4, 3.6, MAT.clothR); banner(88, 7.5, -2.4, 1.4, 3.6, MAT.clothP);
+  pole(74, 2.5, -2.4, 5); pole(88, 2.5, -2.4, 5);
+  for (let x = 69; x < 96; x += 2.2) inst('merlon1', GEO.box, MAT.inst, [x, 3.0, -2.2], null, [1.1, 1.0, 0.6], '#a08aa8');
+  // corvos/silhuetas? — fumaça subindo do navio
+  for (const [x, y, z] of [[35, 6, -18], [70, 5, -20]]) emitters.push({ x, y, z, kind: 'smoke', rate: 3, acc: 0, on: true, size: 3 });
+  for (const [x, y] of [[30, 14], [62, 12], [78, 9]]) emitters.push({ x, y, z: -22, kind: 'fire', rate: 18, acc: 0, on: true, size: 2.2 });
+}
+
+function decorZone2() {
+  // paredão de fundo com painéis ondulados (como na 4ª captura)
+  const back = new THREE.Mesh(boxGeoUV(104, 50, 2, 4), MAT.sand); back.position.set(147, 11, -7.2); back.receiveShadow = true; world.add(back);
+  const wave = new THREE.Mesh(boxGeoUV(46, 16, 0.4, 8), MAT.wave); wave.position.set(140, 4, -6.1); wave.receiveShadow = true; world.add(wave);
+  const wave2 = new THREE.Mesh(boxGeoUV(16, 12, 0.4, 8), MAT.wave); wave2.position.set(105, 8, -6.1); world.add(wave2);
+  for (const [x0, x1, y] of [[96, 198, 12.2], [96, 198, 21], [116, 164, -1.2]]) {
+    part(world, GEO.box, MAT.sandTop, [(x0 + x1) / 2, y, -5.6], [x1 - x0, 0.9, 1.4]);
+    part(world, GEO.box, MAT.sand, [(x0 + x1) / 2, y - 0.75, -5.8], [x1 - x0, 0.6, 1.0]);
+  }
+  // colunas
+  for (let x = 100; x < 198; x += 13) {
+    const yb = x > 118 && x < 162 ? -3 : x >= 175 ? 10 : 2.5;
+    part(world, GEO.cyl, MAT.sandTop, [x, (yb + 12) / 2, -5.2], [0.75, 12 - yb, 0.75]);
+    part(world, GEO.box, MAT.sand, [x, yb + 0.3, -5.2], [2, 0.6, 2]); part(world, GEO.box, MAT.sand, [x, 11.3, -5.2], [2, 0.6, 2]);
+  }
+  // janelas em arco com luz quente
+  for (const x of [108, 127, 153, 186]) {
+    const wy = 16.5;
+    part(world, GEO.box, MAT.sandTop, [x, wy, -6.05], [3.6, 5.6, 0.3]);
+    const win = new THREE.Mesh(GEO.box, MAT.window); win.scale.set(2.6, 4.2, 0.1); win.position.set(x, wy - 0.3, -5.85); world.add(win);
+    const arch = new THREE.Mesh(new THREE.CircleGeometry(1.3, 16, 0, Math.PI), MAT.window); arch.position.set(x, wy + 1.8, -5.79); world.add(arch);
+    lightShaft(x + 3, wy + 1, -3, 3.2, 20, -0.35);
+  }
+  // canos azuis pendurados
+  for (const x of [118, 133, 147, 158]) {
+    part(world, GEO.cyl6, MAT.teal, [x, 10, -4.4], [0.16, 4.5, 0.16]);
+    part(world, GEO.cyl6, MAT.gold, [x, 12.1, -4.4], [0.24, 0.3, 0.24]); part(world, GEO.cyl6, MAT.teal, [x, 7.6, -4.4], [0.22, 0.3, 0.22]);
+  }
+  // pilares escuros de primeiro plano
+  // topo da muralha (175-197)
+  for (let x = 176; x < 197; x += 2.3) inst('merlon2', GEO.box, MAT.inst, [x, 10.6, -2.3], null, [1.2, 1.3, 0.7], '#e0aa70');
+  banner(184, 15.5, -2.6, 1.5, 4.2, MAT.clothR);
+  pole(184, 10, -2.6, 5.5);
+  for (const [x, y] of [[100, 2.5], [161, 2.5], [173, 2.5]]) brazier(x, y, -2.2, 'fire');
+  for (const [x, y] of [[103, 2.5], [117, 2.5], [189, 10]]) barrel(x, y, -1.9);
+  // correntes penduradas sobre o fosso
+  for (const x of [128, 140, 152]) for (let i = 0; i < 12; i++) inst('chain', GEO.chain, MAT.inst, [x, 16 - i * 0.32, -1], [0, i % 2 ? Math.PI / 2 : 0, 0], 0.15, '#3a3440');
+}
+
+function decorZone3() {
+  buildCity(180, 260, -70, 0, '#3a4a20', 3, 6, 18);
+  // casas do bazar
+  let x = 194; const rnd = mulberry(31);
+  while (x < 236) {
+    const w = 5 + rnd() * 4, h = 7 + rnd() * 7;
+    const hm = new THREE.Mesh(boxGeoUV(w, h, 5, 4), MAT.bazar); hm.position.set(x + w / 2, 4 + h / 2 - 0.5, -14); hm.receiveShadow = true; world.add(hm);
+    part(world, GEO.box, MAT.bazarTop, [x + w / 2, 4 + h - 0.4, -14], [w + 0.4, 0.5, 5.4]);
+    if (rnd() < 0.5) { const dm = rnd() < 0.5 ? MAT.teal : MAT.bazarTop, r = Math.min(w * 0.36, 2.3); part(world, GEO.cyl, MAT.bazarTop, [x + w / 2, 4 + h, -14], [r * 1.03, 0.5, r * 1.03]); part(world, GEO.hemi, dm, [x + w / 2, 4 + h + 0.24, -14], [r, w * 0.4, r]); }
+    for (let i = 0; i < 2; i++) { const wn = new THREE.Mesh(GEO.box, rnd() < 0.6 ? MAT.windowG : MAT.iron); wn.scale.set(0.9, 1.4, 0.1); wn.position.set(x + w * (0.3 + i * 0.4), 4 + h * 0.6, -11.45); world.add(wn); }
+    const aw = new THREE.Mesh(GEO.plane, rpick([MAT.clothR, MAT.clothB, MAT.clothG, MAT.clothP])); aw.scale.set(w * 0.8, 2.2, 1); aw.position.set(x + w / 2, 4 + h * 0.35, -10.6); aw.rotation.x = -0.9; world.add(aw);
+    x += w + 0.4;
+  }
+  // arcos do altar de medalhões (3ª captura)
+  for (const ax of [207, 211, 215]) {
+    part(world, GEO.box, MAT.bazar, [ax - 1.55, 7, -2.6], [0.7, 6, 1.6]); part(world, GEO.box, MAT.bazar, [ax + 1.55, 7, -2.6], [0.7, 6, 1.6]);
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.35, 6, 18, Math.PI), MAT.bazarTop); arc.position.set(ax, 10, -2.6); arc.scale.z = 2.2; world.add(arc);
+    part(world, GEO.box, MAT.iron, [ax, 7, -3.28], [2.3, 5.9, 0.12]);
+  }
+  part(world, GEO.box, MAT.bazarTop, [211, 12.2, -2.6], [10.6, 0.9, 1.8]);
+  for (const sx of [203.5, 218.5]) { crescentStaff(sx, 4, -1.8, 5); banner(sx + (sx < 210 ? -0.9 : 0.9), 8.4, -1.9, 1.2, 3.4, sx < 210 ? MAT.clothB : MAT.clothR); }
+  // barraca + panos
+  for (const [sx, mat] of [[200, MAT.clothG], [229, MAT.clothP]]) {
+    for (const dx of [-1.5, 1.5]) pole(sx + dx, 4, -2.8, 3.6);
+    const c = new THREE.Mesh(GEO.plane, mat); c.scale.set(3.6, 2.6, 1); c.position.set(sx, 7.4, -2.0); c.rotation.x = -1.0; c.castShadow = true; world.add(c);
+    for (let i = 0; i < 3; i++) pot(sx - 1 + i, 4, -3.2);
+  }
+  brazier(199, 4, -2, 'green'); brazier(232, 4, -2, 'fire');
+  // fonte de cura
+  part(world, GEO.cyl, MAT.bazarTop, [225, 4.35, -1.2], [1.4, 0.7, 1.4]);
+  const wt = new THREE.Mesh(GEO.cyl, new THREE.MeshBasicMaterial({ color: '#7af0ff' })); wt.scale.set(1.15, 0.1, 1.15); wt.position.set(225, 4.72, -1.2); world.add(wt);
+  part(world, GEO.cyl6, MAT.bazar, [225, 5.6, -1.2], [0.2, 1.8, 0.2]); part(world, GEO.sph, MAT.teal, [225, 6.6, -1.2], [0.35, 0.3, 0.35]);
+  glowSprite(225, 5.2, -0.6, '#60e0ff', 4, 0.45);
+  emitters.push({ x: 225, y: 6.7, z: -1.2, kind: 'water', rate: 30, acc: 0, on: true, size: 1 });
+}
+
+function decorZone4() {
+  const back = new THREE.Mesh(boxGeoUV(96, 70, 2, 5), MAT.dark); back.position.set(280, 12, -10); back.receiveShadow = true; world.add(back);
+  for (const [cx, w] of [[252, 20], [300, 30]]) { const wv = new THREE.Mesh(boxGeoUV(w, 14, 0.4, 8), MAT.waveDark); wv.position.set(cx, 8, -8.9); world.add(wv); }
+  // andaimes
+  for (let x = 236; x < 322; x += 6) {
+    inst('scafV', GEO.box, MAT.inst, [x, 7, -4.2], null, [0.32, 26, 0.32], '#4a3028');
+    for (const y of [9, 15.5]) inst('scafH', GEO.box, MAT.inst, [x + 3, y, -4.2], null, [6.1, 0.3, 0.3], '#3e2820');
+    inst('scafD', GEO.box, MAT.inst, [x + 3, 12.2, -4.3], [0, 0, 0.83], [8.4, 0.2, 0.2], '#3e2820');
+    for (let i = 0; i < 14; i++) inst('scafP', GEO.box, MAT.inst, [x + 0.22 + i * 0.42, 15.8, -4.2], null, [0.38, 0.12, 1.6], rpick(['#5a3a2a', '#4a3020', '#6a4430']));
+  }
+  // caixas penduradas (1ª captura)
+  for (const [hx, hy, hz, s] of [[246, 11, -2.4, 1.6], [259, 13, -5.5, 1.3], [272, 10.5, -3, 1.8], [288, 14, -5.8, 1.4], [301, 12.5, -2.8, 1.7], [316, 11, -5, 1.5]]) {
+    const g = new THREE.Group(); g.position.set(hx, 20, hz); world.add(g);
+    beam(g, [0, 0, 0], [0, -(20 - hy) + s / 2, 0], 0.04, MAT.rope);
+    const c = part(g, GEO.box, MAT.crate, [0, -(20 - hy), 0], [s, s, s]); c.rotation.y = 0.3;
+    beam(g, [-s / 2, -(20 - hy) + s / 2, 0], [0, -(20 - hy) + s * 1.2, 0], 0.03, MAT.rope); beam(g, [s / 2, -(20 - hy) + s / 2, 0], [0, -(20 - hy) + s * 1.2, 0], 0.03, MAT.rope);
+    const ph = hx; animated.push((t) => { g.rotation.z = Math.sin(t * 0.7 + ph) * 0.035; });
+  }
+  // fachos de luz
+  for (const x of [244, 268, 296, 314]) lightShaft(x, 24, -2, 4, 26, 0.25, '#b8c8ff', 0.13);
+  // primeiro plano
+  for (const x of [237, 283, 319]) brazier(x, 4, -2, 'blue');
+  banner(300, 13.5, -3.2, 2, 5, MAT.clothP); banner(310, 13.5, -3.2, 2, 5, MAT.clothR);
+}
+
+function decorZone5() {
+  buildCity(300, 430, -40, 0, '#3a0a1e', 7, 10, 26);
+  // muro em relevo (5ª captura)
+  const wall = new THREE.Mesh(boxGeoUV(56, 10, 2, 4), MAT.purple); wall.position.set(358, 9, -7.4); wall.receiveShadow = true; world.add(wall);
+  const top = new THREE.Mesh(boxGeoUV(26, 4, 1.9, 4), MAT.purple); top.position.set(357, 15.5, -7.45); world.add(top);
+  const dome = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 2, 24, 1, false, -Math.PI / 2, Math.PI), MAT.purple); dome.rotation.x = Math.PI / 2; dome.rotation.z = Math.PI / 2; dome.position.set(357, 17.4, -7.4); dome.scale.set(1, 1, 0.5); world.add(dome);
+  part(world, GEO.box, MAT.purpleTop, [358, 14.1, -6.6], [56.4, 0.5, 0.6]);
+  part(world, GEO.box, MAT.purpleTop, [358, 4.3, -6.2], [56.4, 0.6, 1.2]);
+  // procissão de estátuas
+  const M = MAT.statue;
+  statueFigure(340, 4.6, -6, 1.7, { ry: Math.PI / 2 - 0.3, p: { shR: [-1.1, 0, -0.2], elR: -0.8, shL: [-0.6, 0, 0.2], elL: -0.6, spine: [0.15, 0, 0] }, robe: true, hat: true, bowl: true }, M);
+  statueFigure(343.5, 4.6, -6, 1.7, { ry: Math.PI / 2 - 0.3, p: { shR: [-1.3, 0, -0.2], elR: -1.0, spine: [0.2, 0, 0] }, robe: true, hat: true, bowl: true }, M);
+  statueFigure(347, 4.6, -6, 1.7, { ry: Math.PI / 2 - 0.3, p: { shR: [-1.8, 0, -0.3], elR: -0.3, shL: [-1.8, 0, 0.3], elL: -0.3, spine: [0.5, 0, 0], hy: -0.25, knL: 1.2, hipL: [-1.0, 0, 0], knR: 1.6, hipR: [-0.2, 0, 0] }, robe: true }, M);
+  // cavalo + cavaleiro com orbe (estátua equestre)
+  equestrianStatue(356, 4.6, -6.2, M);
+  part(world, GEO.cyl6, M, [360.5, 9.4, -6.4], [0.06, 9, 0.06]); const flag = new THREE.Mesh(GEO.plane, MAT.statue); flag.scale.set(2.2, 1.2, 1); flag.position.set(361.6, 13, -6.4); world.add(flag);
+  for (const sx of [366, 369.5, 373]) statueFigure(sx, 4.6, -6, 1.7, { ry: -Math.PI / 2 + 0.35, p: { shL: [-0.7, 0, 0.25], elL: -1.3, shR: [-0.55, 0, -0.15], elR: -1.1 }, shield: true, spear: true, hat: sx === 369.5 }, M);
+  // torres em ruínas
+  for (const [tx, th] of [[326, 22], [338, 16], [388, 24], [400, 18]]) {
+    part(world, GEO.box, toonC('#4a1428'), [tx, th / 2, -20], [5, th, 5]);
+    for (let i = 0; i < 3; i++) part(world, GEO.box, toonC('#4a1428'), [tx - 1.8 + i * 1.8, th + 0.6, -20], [1, 1.2, 5]);
+  }
+  // pilares do portão
+  for (const x of [337.5, 377.5]) { part(world, GEO.box, MAT.purpleTop, [x, 21, 0], [1.8, 2, 5.5]); }
+  brazier(330, 4, -2, 'fire'); brazier(384, 4, -2, 'fire');
+  // portal de saída
+  const pg = new THREE.Group(); pg.position.set(392, 4, -2.2); world.add(pg);
+  part(pg, GEO.box, MAT.purple, [-2.2, 3.5, 0], [1.2, 7, 1.6]); part(pg, GEO.box, MAT.purple, [2.2, 3.5, 0], [1.2, 7, 1.6]);
+  const parc = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.6, 8, 20, Math.PI), MAT.purpleTop); parc.position.set(0, 7, 0); parc.scale.z = 1.4; pg.add(parc);
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 9), new THREE.MeshBasicMaterial({ color: '#ffd890', transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  door.position.set(0, 4.5, 0.2); door.layers.set(LAYER_FX); pg.add(door);
+  return door;
+}
