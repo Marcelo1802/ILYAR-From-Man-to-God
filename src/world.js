@@ -81,35 +81,79 @@ function applyZone(px, t) {
 }
 
 // ---------------------------------------------------------------- água tóxica (porto)
+const WATER_NOISE = `
+  float wh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+    return mix(mix(wh(i), wh(i+vec2(1,0)), f.x), mix(wh(i+vec2(0,1)), wh(i+vec2(1,1)), f.x), f.y); }`;
 const waterMat = (c = {}) => new THREE.ShaderMaterial({
-  uniforms: { time: { value: 0 }, hi: { value: new THREE.Color(c.hi || '#f0d0ff') }, mid: { value: new THREE.Color(c.mid || '#8a44c8') }, deep: { value: new THREE.Color(c.deep || '#1c0838') } },
+  uniforms: { time: { value: 0 }, camX: { value: 0 }, hi: { value: new THREE.Color(c.hi || '#f0d0ff') }, mid: { value: new THREE.Color(c.mid || '#8a44c8') }, deep: { value: new THREE.Color(c.deep || '#1c0838') }, sky: { value: new THREE.Color(c.sky || '#ff9a5a') }, glint: { value: c.glint ?? 1 } },
   vertexShader: `varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
   fragmentShader: `
-    uniform float time; uniform vec3 hi, mid, deep; varying vec3 vW;
+    uniform float time, camX, glint; uniform vec3 hi, mid, deep, sky; varying vec3 vW;
+    ${WATER_NOISE}
     void main(){
       // 0 = perto da câmera, 1 = fundo
       float z = clamp((16.-vW.z)/72., 0., 1.);
-      vec3 col = mix(mid, deep, 0.35);
+      vec2 p = vW.xz;
+      // deformação orgânica (nada de faixas retas)
+      vec2 q = p*vec2(0.16, 0.3) + vec2(time*0.04, -time*0.1);
+      float n = wn(q*2.) * 0.6 + wn(q*5.3 + 7.) * 0.4;
+      vec3 col = mix(mix(mid, deep, 0.5), mix(mid, deep, 0.25), smoothstep(0.02, 0.4, z));
       // ondas em sequência vindo do fundo para a frente
-      float wob = sin(vW.x*0.45 + time*0.6)*1.1 + sin(vW.x*1.3 - time*0.9)*0.35;
+      float wob = sin(vW.x*0.45 + time*0.6)*1.1 + sin(vW.x*1.3 - time*0.9)*0.35 + n*2.6;
       float ph = vW.z*0.55 - time*1.7 + wob;
       float band = sin(ph);
       float w = fwidth(ph)*0.9 + 0.02;
-      float crest = smoothstep(0.82-w, 0.86+w, band);
+      float brk = smoothstep(0.32, 0.62, wn(p*vec2(0.35, 0.9) + vec2(time*0.15, 0.)));   // cristas quebradas
+      float crest = smoothstep(0.82-w, 0.86+w, band) * brk;
       float trough = smoothstep(-0.7+w, -0.75-w, band);
-      col = mix(col, mix(mid, deep, 0.55), trough*0.45);
-      col = mix(col, hi, crest*0.6);
-      // espuma fina logo atrás da crista
-      float foam = smoothstep(0.55-w, 0.6, sin(ph+0.9)) - smoothstep(0.6, 0.66+w, sin(ph+0.9));
-      col = mix(col, hi, foam*0.3);
+      col = mix(col, mix(mid, deep, 0.62), trough*0.5);
+      col = mix(col, hi, crest*0.62);
+      float foam = (smoothstep(0.55-w, 0.6, sin(ph+0.9)) - smoothstep(0.6, 0.66+w, sin(ph+0.9))) * brk;
+      col = mix(col, hi, foam*0.32);
+      // rede de cáusticas suave perto da câmera
+      float cn = wn(p*1.7 + vec2(time*0.35, time*0.2)) + wn(p*1.7*1.37 - vec2(time*0.27, time*0.31));
+      float caus = smoothstep(0.94, 0.99, 1. - abs(cn - 1.)) * (1. - z) * 0.07;
+      col += hi * caus;
+      // reflexo do céu ao longe e brilho do pôr do sol na direção da câmera
+      col = mix(col, mix(col, sky, 0.55), smoothstep(0.25, 1., z) * 0.55);
+      float col0 = exp(-pow((vW.x - camX - 6.) / (2.5 + z*14.), 2.));
+      float sp = wn(vec2(vW.x*2.2, vW.z*5.5 - time*2.4)) * wn(vec2(vW.x*4.1 + time, vW.z*9.));
+      col = mix(col, vec3(1., .93, .8), smoothstep(0.6, 0.66, sp) * col0 * glint * 0.8);
+      col += sky * col0 * glint * 0.08;
       gl_FragColor = vec4(col, 1.);
     }`,
 });
+// espuma: anéis em volta de estacas e faixas junto às paredes
+const foamMat = (strip) => new THREE.ShaderMaterial({
+  uniforms: { time: { value: 0 }, col: { value: new THREE.Color('#f4e2ff') } }, transparent: true, depthWrite: false,
+  vertexShader: `varying vec2 vU; varying vec3 vW; void main(){ vU=uv; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: `uniform float time; uniform vec3 col; varying vec2 vU; varying vec3 vW; ${WATER_NOISE}
+    void main(){
+      float d = ${strip ? 'vU.y' : 'length(vU-0.5)*2.'};
+      float n = wn(vW.xz*3.2 + vec2(time*0.6, -time*0.4)) * 0.65 + wn(vW.xz*7.5 - time*0.8) * 0.35;
+      float pulse = 0.5 + 0.5*sin(time*2.2 - d*6. + vW.x);
+      float edge = ${strip ? '1. - smoothstep(0.0, 1., d)' : 'smoothstep(0.22, 0.34, d) * (1. - smoothstep(0.55 + pulse*0.25, 0.95, d))'};
+      float a = edge * smoothstep(0.38, 0.62, n + pulse*0.18);
+      gl_FragColor = vec4(col, a * 0.6);
+    }`,
+});
+const foamMats = [];
+function foamRing(x, z, y, r = 0.7) {
+  const m = foamMat(false); foamMats.push(m);
+  const f = new THREE.Mesh(GEO.plane, m); f.rotation.x = -Math.PI / 2; f.scale.set(r * 2, r * 2, 1); f.position.set(x, y + 0.02, z); f.layers.set(LAYER_FX); world.add(f); return f;
+}
+function foamStrip(x0, x1, z, y, wd = 0.9) {
+  const m = foamMat(true); foamMats.push(m);
+  const geo = new THREE.PlaneGeometry(x1 - x0, wd); const f = new THREE.Mesh(geo, m); f.rotation.x = -Math.PI / 2; f.position.set((x0 + x1) / 2, y + 0.02, z + wd / 2); f.layers.set(LAYER_FX); world.add(f);
+  // uv.y = 0 junto à parede → 1 longe dela (PlaneGeometry: v cresce para +y local = -z mundo após rotação)
+  const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); uv.needsUpdate = true; return f;
+}
 const waterMats = [];
 function addWater(x0, x1, y, c, zNear = 16, depth = 74) {
   const w = x1 - x0, cx = (x0 + x1) / 2;
   const m = waterMat(c); waterMats.push(m);
-  const t = new THREE.Mesh(new THREE.PlaneGeometry(w, depth, 1, 1), m); t.rotation.x = -Math.PI / 2; t.position.set(cx, y, zNear - depth / 2); t.layers.set(LAYER_BG); world.add(t);
+  const t = new THREE.Mesh(new THREE.PlaneGeometry(w, depth, 1, 1), m); t.rotation.x = -Math.PI / 2; t.position.set(cx, y, zNear - depth / 2); t.layers.set(LAYER_BG); t.layers.enable(LAYER_SOLID); world.add(t); // também no passe de normais: esconde o contorno do que está submerso
   return t;
 }
 
@@ -255,6 +299,22 @@ function addSolid(x0, y0, x1, y1, style, opt = {}) {
     const n = Math.max(2, Math.round(w / 1.1));
     for (let i = 0; i < n; i++) { const sw = w / n; const sl = new THREE.Mesh(GEO.box, MAT.sandTop); sl.scale.set(sw - 0.04, 0.32 + rr(0, 0.12), 3.8 + rr(-0.2, 0.2)); sl.position.set(-w / 2 + sw * (i + 0.5), h / 2 - sl.scale.y / 2 - rr(0, 0.03), rr(-0.1, 0.1)); sl.rotation.z = rr(-0.04, 0.04); sl.castShadow = sl.receiveShadow = true; g.add(sl); }
     if (style === 'crumble') { s.crumble = { state: 'idle', t: 0, vy: 0, base: g.position.clone() }; crumbles.push(s); }
+  } else if (style === 'slab') {
+    // laje de pedra encaixada (blocos irregulares no topo, juntas na frente, base quebrada), com correntes
+    const g = new THREE.Group(); g.position.set(cx, cy, 0); world.add(g); s.mesh = g; const D = 3.0;
+    const face = toonC(opt.c1 || '#8a7a68'), dk = toonC(opt.c3 || '#4a3e34');
+    const base = new THREE.Mesh(GEO.box, face); base.scale.set(w - 0.1, h - 0.25, D); base.position.y = -0.12; base.castShadow = base.receiveShadow = true; g.add(base);
+    let x = -w / 2;
+    while (x < w / 2 - 0.05) {
+      const tw = Math.min(w / 2 - x, rr(0.7, 1.5)), th = rr(0.36, 0.62), lift = rr(-0.05, 0.16);
+      const t = new THREE.Mesh(GEO.box, toonC(shade(opt.c2 || '#c8b8a0', rr(-0.06, 0.05)))); t.scale.set(tw - 0.05, th, D + rr(-0.1, 0.35)); t.position.set(x + tw / 2, h / 2 - th / 2 + lift, rr(-0.05, 0.3)); t.rotation.z = rr(-0.025, 0.025); t.castShadow = t.receiveShadow = true; g.add(t);
+      if (R() < 0.45) { const c = new THREE.Mesh(GEO.box, toonC(shade(opt.c2 || '#c8b8a0', -0.1))); c.scale.set(tw * rr(0.3, 0.55), th * 0.5, D * 0.4); c.position.set(x + tw * rr(0.3, 0.7), h / 2 + lift + th * 0.1, rr(-0.8, 0.8)); g.add(c); }
+      const seam = new THREE.Mesh(GEO.box, dk); seam.scale.set(0.05, h - 0.5, 0.03); seam.position.set(x + tw, -0.25, D / 2 + 0.01); if (x + tw < w / 2 - 0.1) g.add(seam);
+      x += tw;
+    }
+    for (let k = 0; k < Math.round(w / 1.2); k++) { const bw = rr(0.5, 1.2), bh = rr(0.15, 0.45), b = new THREE.Mesh(GEO.box, dk); b.scale.set(bw, bh, D * rr(0.5, 0.9)); b.position.set(-w / 2 + rr(0.3, w - 0.3), -h / 2 - bh / 2 + 0.08, rr(-0.4, 0.4)); g.add(b); }
+    const rune = new THREE.Mesh(GEO.box, new THREE.MeshBasicMaterial({ color: '#6af0ff', fog: false })); rune.scale.set(w * 0.7, 0.05, 0.02); rune.position.set(0, -0.12, D / 2 + 0.02); rune.layers.set(LAYER_FX); g.add(rune);
+    if (opt.chains) for (const ex of [x0 + 0.5, x1 - 0.5]) for (let yy = y1 - 0.1, i = 0; yy < opt.chains; yy += 0.34, i++) inst('slabChain', GEO.chain, MAT.inst, [ex, yy, 0], [0, i % 2 ? Math.PI / 2 : 0, 0], 0.16, '#2a2440');
   } else if (style === 'crate') {
     const m = new THREE.Mesh(boxGeoUV(w, h, 1.5, 1.4), MAT.crate); m.position.set(cx, cy, 0); m.rotation.y = rr(-0.08, 0.08); m.castShadow = m.receiveShadow = true; world.add(m); s.mesh = m;
   }
@@ -269,10 +329,12 @@ function buildPlanks(s, bridge) {
   if (!bridge) {
     for (const z of [-2.0, 2.0]) inst('stringer', GEO.box, MAT.inst, [(x0 + x1) / 2, y1 - 0.32, z], null, [x1 - x0, 0.28, 0.3], '#3a1e16');
     for (let x = x0 + 0.4; x < x1; x += 3.2) for (const z of [-2.1, 2.1]) {
-      inst('post', GEO.cyl6, MAT.inst, [x, y1 - 6.5, z], [rr(-0.03, 0.03), 0, rr(-0.03, 0.03)], [0.17, 13, 0.17], '#4a2a1e');
+      const pl = y1 + 2.05; inst('post', GEO.cyl6, MAT.inst, [x, y1 - pl / 2, z], [rr(-0.03, 0.03), 0, rr(-0.03, 0.03)], [0.17, pl, 0.17], '#4a2a1e');
+      inst('postWet', GEO.cyl6, MAT.inst, [x, -1.62, z], null, [0.185, 0.5, 0.185], '#24301e');
+      if (z > 0) foamRing(x, z, -1.9, 0.55);
       inst('postTie', GEO.tie, MAT.inst, [x, y1 - 0.6, z], [Math.PI / 2, 0, 0], [0.22, 0.22, 0.22], '#caa472');
     }
-    for (let x = x0 + 0.4; x + 3.2 < x1; x += 3.2) inst('brace', GEO.box, MAT.inst, [x + 1.6, y1 - 1.9, 2.15], [0, 0, 0.62], [3.6, 0.16, 0.14], '#3a1e16');
+    for (let x = x0 + 0.4; x + 3.2 < x1; x += 3.2) inst('brace', GEO.box, MAT.inst, [x + 1.6, y1 - 1.0, 2.15], [0, 0, 0.36], [3.35, 0.16, 0.14], '#3a1e16');
   } else {
     const n = Math.ceil((x1 - x0) / 0.8);
     for (const z of [-1.35, 1.35]) {
@@ -568,6 +630,65 @@ function buildShip(cx, cz) {
   for (let i = 0; i < 8; i++) inst('swordsDeck', GEO.box, MAT.inst, [cx + rr(-20, 18), 3.2 + rr(0, 1), cz + rr(2, 5)], [0, 0, rr(-0.5, 0.5)], [0.12, 2.2, 0.12], '#4a4050');
 }
 
+// porto: estacas de amarração, barco a remo, boias com lanterna, destroços flutuando, espuma junto ao cais
+function mooringPile(x, z, top, lean = 0) {
+  const g = new THREE.Group(); g.position.set(x, -1.9, z); g.rotation.z = lean; world.add(g);
+  const h = top + 1.9, wood = toonC('#5a3424'), dark = toonC('#2e1a12');
+  const pts = [[0.27, -0.1], [0.25, h * 0.4], [0.22, h - 0.12], [0.16, h], [0, h + 0.02]].map(([a, b]) => new THREE.Vector2(a, b));
+  pts.unshift(new THREE.Vector2(0, -0.1));
+  const m = new THREE.Mesh(new THREE.LatheGeometry(pts, 9), wood); m.castShadow = true; g.add(m);
+  part(g, GEO.cyl6, toonC('#22301c'), [0, 0.28, 0], [0.285, 0.56, 0.285]);           // lodo na linha d'água
+  part(g, GEO.cyl6, toonC('#3a4a2a'), [0, 0.62, 0], [0.275, 0.14, 0.275]);
+  part(g, GEO.cyl, MAT.iron, [0, h * 0.72, 0], [0.24, 0.1, 0.24]);                        // cinta de ferro
+  for (let i = 0; i < 4; i++) part(g, GEO.tie, MAT.rope, [0, h * 0.5 + i * 0.09, 0], [0.24, 0.24, 0.24], [Math.PI / 2, 0, i * 0.4]); // corda enrolada
+  part(g, GEO.cyl6, dark, [0, h + 0.03, 0], [0.17, 0.05, 0.17]);
+  foamRing(x, z, -1.9, 0.75);
+  return g;
+}
+function bobbing(obj, amp = 0.08, rot = 0.06, sp = 1) {
+  const y0 = obj.position.y, ph = R() * 6;
+  animated.push((t) => { obj.position.y = y0 + Math.sin(t * 1.4 * sp + ph) * amp; obj.rotation.z = Math.sin(t * 1.1 * sp + ph) * rot; obj.rotation.x = Math.sin(t * 0.9 * sp + ph * 2) * rot * 0.6; });
+}
+function rowboat(x, z, ry) {
+  const g = new THREE.Group(); g.position.set(x, -1.86, z); g.rotation.y = ry; world.add(g);
+  const sh = new THREE.Shape(); sh.moveTo(-1.6, 0.35); sh.quadraticCurveTo(-1.5, -0.35, -0.6, -0.42); sh.lineTo(0.8, -0.42); sh.quadraticCurveTo(1.6, -0.3, 1.9, 0.42); sh.lineTo(-1.6, 0.35);
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: 1.1, bevelEnabled: false, curveSegments: 8 }); geo.translate(0, 0, -0.55);
+  const hull = new THREE.Mesh(geo, toonC('#6a3a22')); hull.castShadow = true; g.add(hull);
+  part(g, GEO.box, toonC('#3a2014'), [0.15, 0.3, 0], [3.2, 0.12, 0.95]);   // interior escuro
+  part(g, GEO.box, toonC('#8a5030'), [0.1, 0.42, 0], [0.22, 0.08, 1.02]); part(g, GEO.box, toonC('#8a5030'), [-0.9, 0.42, 0], [0.22, 0.08, 1.02]);
+  part(g, GEO.box, toonC('#b0302a'), [0.2, 0.36, 0.56], [3.4, 0.08, 0.04]); part(g, GEO.box, toonC('#b0302a'), [0.2, 0.36, -0.56], [3.4, 0.08, 0.04]);
+  const oar = beam(g, [-0.3, 0.45, 0.4], [0.9, -0.1, 1.5], 0.04, toonC('#9a6a3a')); part(g, GEO.box, toonC('#9a6a3a'), [1.0, -0.14, 1.6], [0.5, 0.04, 0.2], [0, 0.9, -0.4]);
+  bobbing(g, 0.06, 0.04, 0.8); foamRing(x, z, -1.9, 1.9);
+  return g;
+}
+function buoy(x, z) {
+  const g = new THREE.Group(); g.position.set(x, -1.9, z); world.add(g);
+  part(g, GEO.sph, toonC('#c8302a'), [0, 0.05, 0], [0.42, 0.34, 0.42]); part(g, GEO.cyl, toonC('#f0e6d4'), [0, 0.2, 0], [0.36, 0.12, 0.36]);
+  part(g, GEO.cyl6, MAT.iron, [0, 0.65, 0], [0.04, 0.8, 0.04]); const l = part(g, GEO.box, MAT.iron, [0, 1.1, 0], [0.18, 0.24, 0.18]);
+  const glass = new THREE.Mesh(GEO.box, new THREE.MeshBasicMaterial({ color: '#ffd080' })); glass.scale.set(0.13, 0.18, 0.2); glass.position.set(0, 1.1, 0); g.add(glass);
+  const gs = glowSprite(x, -0.8, z + 0.2, '#ffa040', 1.8, 0.55);
+  bobbing(g, 0.1, 0.12, 1.2); animated.push((t) => { gs.position.y = g.position.y + 1.1; gs.material.opacity = 0.45 + Math.sin(t * 7 + x) * 0.1; });
+  foamRing(x, z, -1.9, 0.8);
+}
+function flotsam(x, z, kind) {
+  const g = new THREE.Group(); g.position.set(x, -1.95, z); g.rotation.y = R() * 6; world.add(g);
+  if (kind === 'crate') { const c = part(g, GEO.box, MAT.crate, [0, 0.12, 0], [0.9, 0.9, 0.9]); c.rotation.set(0.25, 0, 0.18); }
+  else if (kind === 'barrel') { part(g, GEO.cyl, toonC('#7a4428'), [0, 0.15, 0], [0.4, 1.1, 0.4], [Math.PI / 2, 0, 0.2]); for (const dz of [-0.32, 0.32]) part(g, GEO.cyl, toonC('#2a2028'), [0, 0.15, dz], [0.42, 0.08, 0.42], [Math.PI / 2, 0, 0.2]); }
+  else for (let i = 0; i < 3; i++) part(g, GEO.box, toonC(['#7a3a26', '#5a2a1c', '#8a4a30'][i]), [i * 0.3 - 0.3, 0.05, (i - 1) * 0.5], [1.6 - i * 0.3, 0.1, 0.32], [0, i * 0.5, 0]);
+  bobbing(g, 0.05, 0.08, 0.7); foamRing(x, z, -1.9, kind === 'planks' ? 1.0 : 0.7);
+}
+function harborWater() {
+  // estacas de amarração: soltas, em pares e em trios amarrados
+  for (const [x, z, n] of [[-9, 6.0, 1], [3.5, 7.2, 2], [15, 5.6, 1], [27.5, 6.8, 3], [41.5, 5.2, 1], [52, 7.0, 2], [63.5, 5.8, 1], [75, 6.6, 2], [90, 6.2, 1]]) {
+    for (let k = 0; k < n; k++) mooringPile(x + k * 0.48, z + (k % 2) * 0.35, rr(0.2, 1.4) + (n > 1 ? 0.5 - k * 0.3 : 0), rr(-0.07, 0.07) + (n > 1 ? (k - (n - 1) / 2) * -0.08 : 0));
+    if (n > 1) for (const yy of [-0.2, 0.25]) beam(world, [x - 0.05, yy, z + 0.15], [x + (n - 1) * 0.48 + 0.05, yy, z + 0.2], 0.05, MAT.rope);
+  }
+  rowboat(7.5, 4.6, 0.25); rowboat(58.5, 9.5, -0.35);
+  buoy(-4.5, 9.5); buoy(33, 11); buoy(80.5, 8.6);
+  flotsam(20.5, 9.8, 'crate'); flotsam(45.5, 8.4, 'barrel'); flotsam(70, 10.5, 'planks'); flotsam(-1, 12, 'planks'); flotsam(86, 11.5, 'crate');
+  // espuma ao pé das muralhas do cais e linha de umidade nas pedras
+  for (const [a, b] of [[-14, 10], [68, 100]]) { foamStrip(a, b, 2.68, -1.9, 1.1); inst('wetline', GEO.box, MAT.inst, [(a + b) / 2, -1.72, 2.69], null, [b - a, 0.36, 0.04], '#3a2830', { cast: false }); for (let x = a + 0.3; x < b; x += rr(0.5, 1.4)) inst('algae', GEO.box, MAT.inst, [x, -1.52 - rr(0, 0.08), 2.7], [0, 0, rr(-0.1, 0.1)], [rr(0.3, 0.9), rr(0.06, 0.14), 0.04], rpick(['#3a4a2a', '#2e3e24', '#4a5a30']), { cast: false }); }
+}
 function decorZone1() {
   buildCity(-60, 140, -120, -4, '#5a1a2a', 1, 6, 22);
   buildCity(-40, 120, -75, -3, '#6a2430', 2, 4, 14);
@@ -575,10 +696,9 @@ function decorZone1() {
   addWater(-14, 100, -1.9);
   // cais de fundo
   for (let x = -10; x < 96; x += 0.5) inst('bgdock', GEO.box, MAT.inst, [x, -0.6, -9], [0, 0, rr(-0.05, 0.05)], [0.45, 0.16, 3.4], rpick(['#6a2a22', '#7a3226', '#5a2420']), { cast: false });
-  for (let x = -10; x < 96; x += 3) inst('bgpost', GEO.cyl6, MAT.inst, [x, -4, -7.4], null, [0.16, 8, 0.16], '#3a1e16', { cast: false });
+  for (let x = -10; x < 96; x += 3) { inst('bgpost', GEO.cyl6, MAT.inst, [x, -1.25, -7.4], null, [0.16, 1.4, 0.16], '#3a1e16', { cast: false }); foamRing(x, -7.4, -1.9, 0.45); }
   for (let i = 0; i < 22; i++) crateDecor(rr(-8, 94), -0.5, rr(-10, -8), rr(0.9, 1.6), rr(0, 1));
-  // primeiro plano: estacas escuras na água
-  for (let x = -6; x < 100; x += rr(7, 13)) { { const ph = rr(2.5, 3.6); inst('fgpost', GEO.cyl6, MAT.fg, [x, -3.2 - (3.6 - ph) / 2 + ph / 2 - 1.8, 6.5], [0, 0, rr(-0.12, 0.12)], [0.22, ph + 3.6, 0.22], null, { cast: false }); } }
+  harborWater();
   // adereços no cais
   for (const x of [13, 34, 58]) lampPost(x, 0, -1.8);
   lampPost(-6, 0, -1.8); lampPost(84, 2.5, -1.8);
@@ -709,7 +829,11 @@ function decorZone5() {
   statueFigure(347, 4.6, -6, 1.7, { ry: Math.PI / 2 - 0.3, p: { shR: [-1.8, 0, -0.3], elR: -0.3, shL: [-1.8, 0, 0.3], elL: -0.3, spine: [0.5, 0, 0], hy: -0.25, knL: 1.2, hipL: [-1.0, 0, 0], knR: 1.6, hipR: [-0.2, 0, 0] }, robe: true }, M);
   // cavalo + cavaleiro com orbe (estátua equestre)
   equestrianStatue(356, 4.6, -6.2, M);
-  part(world, GEO.cyl6, M, [360.5, 9.4, -6.4], [0.06, 9, 0.06]); const flag = new THREE.Mesh(GEO.plane, MAT.statue); flag.scale.set(2.2, 1.2, 1); flag.position.set(361.6, 13, -6.4); world.add(flag);
+  // mastro e estandarte de pedra afastados da parede (antes o estandarte ficava colado nela e piscava)
+  part(world, GEO.cyl6, M, [360.5, 9.45, -6.0], [0.07, 9, 0.07]); part(world, GEO.cone, M, [360.5, 14.15, -6.0], [0.14, 0.4, 0.14]); part(world, GEO.box, M, [360.5, 4.72, -6.0], [0.7, 0.24, 0.7]); part(world, GEO.box, M, [360.5, 4.92, -6.0], [0.42, 0.18, 0.42]); part(world, GEO.sph, M, [360.5, 5.06, -6.0], [0.15, 0.1, 0.15]); // base apoiada no parapeito
+  { const fg = new THREE.PlaneGeometry(2.3, 1.3, 12, 4), pos = fg.attributes.position;
+    for (let i = 0; i < pos.count; i++) { const u = (pos.getX(i) + 1.15) / 2.3; pos.setZ(i, Math.sin(u * 5.2) * 0.16 * u); pos.setY(i, pos.getY(i) - u * u * 0.18); }
+    fg.computeVertexNormals(); const flag = new THREE.Mesh(fg, M.clone()); flag.material.side = THREE.DoubleSide; flag.position.set(361.68, 13.15, -5.95); flag.castShadow = true; world.add(flag); }
   for (const sx of [366, 369.5, 373]) statueFigure(sx, 4.6, -6, 1.7, { ry: -Math.PI / 2 + 0.35, p: { shL: [-0.7, 0, 0.25], elL: -1.3, shR: [-0.55, 0, -0.15], elR: -1.1 }, shield: true, spear: true, hat: sx === 369.5 }, M);
   // torres em ruínas
   for (const [tx, th] of [[326, 22], [338, 16], [388, 24], [400, 18]]) {

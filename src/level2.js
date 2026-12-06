@@ -183,7 +183,7 @@ function buildLevel2() {
   ARENA.gates = [addGate(281.2, 8, 16, 'forge'), addGate(318.8, 8, 16, 'forge')];
   // D — Torre do Vizir
   addSolid(320, -22, 376, 8, 'tower');
-  addSolid(341, 11.4, 346, 11.8, 'ledge'); addSolid(363, 11.4, 368, 11.8, 'ledge');
+  addSolid(340.5, 13.5, 346.5, 14.7, 'slab', { c1: '#5e4ea8', c2: '#c6b8f6', c3: '#2e2468', chains: 24 }); addSolid(362.5, 13.5, 368.5, 14.7, 'slab', { c1: '#5e4ea8', c2: '#c6b8f6', c3: '#2e2468', chains: 24 });
   bossGate = addGate(334.5, 8, 18, 'tower'); exitGate = addGate(375.5, 8, 18, 'tower'); setGateSilent(exitGate, true);
   addSolid(376, -22, 396, 8, 'tower');
   addSolid(396, -22, 420, 36, 'tower');
@@ -315,7 +315,7 @@ function buildFountain(x, y) {
 }
 function decorL2C() {
   const back = new THREE.Mesh(boxGeoUV(110, 60, 2, 5), MAT.forge); back.position.set(270, 10, -10.5); back.receiveShadow = true; world.add(back);
-  addWater(222, 246, 1, { hi: '#fff4a0', mid: '#ff5a10', deep: '#7a1004' }, 6, 16);
+  addWater(222, 246, 1, { hi: '#fff4a0', mid: '#ff5a10', deep: '#7a1004', glint: 0 }, 6, 16);
   glowSprite(234, 2.5, 1, '#ff6a1a', 22, 0.45);
   for (let i = 0; i < 4; i++) emitters.push({ x: 224 + i * 6, y: 1.3, z: rr(-1, 2), kind: 'fire', rate: 8, acc: 0, on: true, size: 1.2 });
   // engrenagens e correntes
@@ -378,6 +378,7 @@ function buildVizir() {
   }
   return rig;
 }
+function avoidSlab(x) { for (const q of solids) if (q.style === 'slab' && x > q.x0 - 1.3 && x < q.x1 + 1.3) return x < (q.x0 + q.x1) / 2 ? q.x0 - 1.3 : q.x1 + 1.3; return x; }
 class Vizir {
   constructor(x, y, arena) {
     Object.assign(this, { x, y, vx: 0, vy: 0, w: 1.1, h: 2.9, facing: -1, maxHp: 1000, hp: 1000, state: 'dormant', st: 0, flashT: 0, dead: false, deadT: 0, phase: 1, atkHit: false, last: '', streak: 0, sx: -1, telegraph: 0, onGround: true, remove: false, isBoss: true, arena, floorY: y, summoned: false, runPh: 0, hidden: 0, isVizir: true });
@@ -400,7 +401,7 @@ class Vizir {
   die(dir) {
     this.dead = true; this.setState('dead'); this.deadT = 0; this.vx = dir * 3; this.vy = 6; this.hidden = 0;
     slowmo(1.6, 0.2); screenFlash(0.6); shake(1); SFX.impact(); SFX.roar();
-    for (let i = 0; i < 4; i++) deathInk(this.x + rand(-1, 1), this.y + rand(0, 3), 1.8);
+    for (let i = 0; i < 4; i++) deathInk(this.x + rand(-1, 1), this.y + rand(0, 3), 1.8, ARCANE);
     for (const e of ENEMIES) if (e.summon && !e.dead) e.die(1);
     onBossKilled(this);
   }
@@ -424,18 +425,18 @@ class Vizir {
         if ((this.facing > 0 && this.x >= this.target) || (this.facing < 0 && this.x <= this.target) || this.st > 1) { this.vx = this.facing * 4; this.setState('recover'); }
         break;
       }
-      case 'volleyW': this.face(dirP); this.telegraph = 1; this.vx = approach(this.vx, 0, 30 * dt); if (Math.random() < 0.6) spawnP({ tex: TX.flame, color: pick(FLAMEC.fire), add: true, x: this.x + rand(-0.4, 0.4), y: this.y + 4.2, z: 0.8, vy: 2, size: 0.5, size2: 0.05, life: 0.3 }); if (this.st > 0.6 / sp) this.setState('volley'); break;
+      case 'volleyW': this.face(dirP); this.telegraph = 1; this.vx = approach(this.vx, 0, 30 * dt); if (Math.random() < 0.8) spawnP({ tex: TX.flame, color: pick(ARCANE), add: true, x: this.x + rand(-0.5, 0.5), y: this.y + 4.2, z: 0.8, vy: 2, size: 0.6, size2: 0.05, life: 0.32 }); if (Math.random() < 0.4) spawnP({ tex: TX.glow, color: '#8a4aff', add: true, x: this.x, y: this.y + 4.3, z: 0.7, size: 2.6, size2: 0.8, life: 0.25 }); if (this.st > 0.6 / sp) this.setState('volley'); break;
       case 'volley':
         if (!this.did) {
           this.did = true; SFX.special(); const n = this.phase === 2 ? 5 : 3;
-          for (let i = 0; i < n; i++) { const T = 0.9 + i * 0.12; const tx = P.x + (i - (n - 1) / 2) * 1.6; spawnOrb(this.x, this.y + 4, (tx - this.x) / T, 0.5 * 20 * T + (this.floorY - (this.y + 4)) / T, 14); }
-          glowFlash(this.x, this.y + 4, 4, '#ff8a2a', 0.3);
+          for (let i = 0; i < n; i++) { const T = 0.74 + i * 0.06; /* voo curto: o arco passa por baixo das lajes */ const tx = P.x + (i - (n - 1) / 2) * 1.6; spawnOrb(this.x, this.y + 4, (tx - this.x) / T, 0.5 * 20 * T + (this.floorY - (this.y + 4)) / T, 14, 'arcane'); spawnP({ tex: TX.ring, color: '#6af0ff', add: true, x: tx, y: this.floorY + 0.15, z: 0.9, size: 2.8, size2: 0.5, life: T, fadeAt: 0.85 }); }
+          glowFlash(this.x, this.y + 4, 5, '#9a5aff', 0.3); ringFX(this.x, this.y + 4, 5, '#6af0ff', 0.3);
         }
         if (this.st > 0.9 / sp) this.setState('idle');
         break;
-      case 'tpOut': this.vx = 0; this.hidden = Math.min(1, this.st / 0.3); if (!this.did) { this.did = true; deathInk(this.x, this.y + 1, 1.2); SFX.dash(); } if (this.st > 0.45) { this.x = clamp(P.x, this.arena[0] + 1.5, this.arena[1] - 1.5); this.y = this.floorY + 7.5; this.vy = 0; this.setState('tpIn'); deathInk(this.x, this.y + 1, 1); } break;
-      case 'tpIn': grav = false; this.vy = 0; this.hidden = Math.max(0, 1 - this.st / 0.25); this.telegraph = 1; this.x = damp(this.x, clamp(P.x, this.arena[0] + 1.5, this.arena[1] - 1.5), 3, dt); if (Math.random() < 0.5) spawnP({ tex: TX.ring, color: '#b08aff', add: true, x: this.x, y: this.floorY + 0.1, z: 0.6, size: 2.6, size2: 1, life: 0.2 }); if (this.st > 0.7 / sp) { this.setState('plunge'); this.vy = -30; } break;
-      case 'plunge': if (this.onGround) { this.setState('land'); SFX.shock(); shake(0.8); dust(this.x, this.y, 12, 0, 2); ringFX(this.x, this.y + 0.3, 8, '#b08aff', 0.4); const spd = this.phase === 2 ? 13 : 11; spawnShock(this.x + 1, this.y, 1, spd, 15); spawnShock(this.x - 1, this.y, -1, spd, 15); this.hitP(P, { x0: this.x - 2.2, x1: this.x + 2.2, y0: this.y, y1: this.y + 2 }, 20); } else this.hitP(P, { x0: this.x - 0.9, x1: this.x + 0.9, y0: this.y, y1: this.y + 2.8 }, 20); break;
+      case 'tpOut': this.vx = 0; this.hidden = Math.min(1, this.st / 0.3); if (!this.did) { this.did = true; deathInk(this.x, this.y + 1, 1.2, ARCANE); SFX.dash(); } if (this.st > 0.45) { this.x = avoidSlab(clamp(P.x, this.arena[0] + 1.5, this.arena[1] - 1.5)); this.y = this.floorY + 7.5; this.vy = 0; this.setState('tpIn'); deathInk(this.x, this.y + 1, 1, ARCANE); } break;
+      case 'tpIn': grav = false; this.vy = 0; this.hidden = Math.max(0, 1 - this.st / 0.25); this.telegraph = 1; this.x = damp(this.x, avoidSlab(clamp(P.x, this.arena[0] + 1.5, this.arena[1] - 1.5)), 3, dt); if (Math.random() < 0.5) spawnP({ tex: TX.ring, color: '#b08aff', add: true, x: this.x, y: this.floorY + 0.1, z: 0.6, size: 2.6, size2: 1, life: 0.2 }); if (this.st > 0.7 / sp) { this.setState('plunge'); this.vy = -30; } break;
+      case 'plunge': if (this.onGround) { this.setState('land'); SFX.shock(); shake(0.8); dust(this.x, this.y, 12, 0, 2); ringFX(this.x, this.y + 0.3, 8, '#b08aff', 0.4); ringFX(this.x, this.y + 0.3, 5, '#6af0ff', 0.3); glowFlash(this.x, this.y + 0.5, 7, '#8a4aff', 0.3); const spd = this.phase === 2 ? 13 : 11; spawnShock(this.x + 1, this.y, 1, spd, 15, 1.3, 'arcane'); spawnShock(this.x - 1, this.y, -1, spd, 15, 1.3, 'arcane'); this.hitP(P, { x0: this.x - 2.2, x1: this.x + 2.2, y0: this.y, y1: this.y + 2 }, 20); } else this.hitP(P, { x0: this.x - 0.9, x1: this.x + 0.9, y0: this.y, y1: this.y + 2.8 }, 20); break;
       case 'land': if (this.st > 0.3) { this.setState('stunned'); popText(this.x, this.y + 4, 'AGORA!', 'word'); } break;
       case 'stunned': this.vx = approach(this.vx, 0, 20 * dt); if (Math.random() < dt * 5) starText(this.x, this.y + 3.6); if (this.st > 1.15 / sp) this.setState('idle'); break;
       case 'recover': this.vx = approach(this.vx, 0, 25 * dt); if (this.st > 0.7 / sp) this.setState('idle'); break;

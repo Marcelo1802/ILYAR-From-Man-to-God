@@ -60,9 +60,11 @@ function dashStreak(x, y, dir) {
   spawnP({ tex: TX.streak, color: '#ffe68a', add: true, x: x - dir * 1.6, y: y + 0.6, z: 0.3, size: 0.9, size2: 0.4, sx: dir * 4.2, life: 0.28, fadeAt: 0.1 });
   spawnP({ tex: TX.streak, color: '#ffffff', add: true, x: x - dir * 1.3, y: y + 0.6, z: 0.35, size: 0.35, size2: 0.1, sx: dir * 5, life: 0.2, fadeAt: 0.1 });
 }
-function deathInk(x, y, s = 1) {
-  for (let i = 0; i < 3; i++) spawnP({ tex: TX.splat, color: pick([INK.dark, '#3a0a14', '#d8342a']), x: x + rand(-0.6, 0.6) * s, y: y + rand(0.3, 1.5) * s, z: 0.3 + i * 0.1, size: 0.5 * s, size2: rand(2.2, 3.2) * s, life: rand(0.5, 0.8), rot: rand(0, TAU), vr: rand(-2, 2) });
-  for (let i = 0; i < 18 * s; i++) spawnP({ tex: pick(TX.blobs), color: pick([INK.dark, '#d8342a', '#5a0a14']), x: x + rand(-0.4, 0.4) * s, y: y + rand(0.3, 1.6) * s, z: rand(0.3, 1.1), vx: rand(-9, 9), vy: rand(-1, 10), grav: 18, drag: 1.8, size: rand(0.2, 0.6), size2: 0.05, life: rand(0.5, 1.0), rot: rand(0, TAU), vr: rand(-6, 6) });
+const ARCANE = ['#b05aff', '#6af0ff', '#e0b0ff', '#3a1a8a'];
+function deathInk(x, y, s = 1, pal) {
+  const P = pal || [INK.dark, '#3a0a14', '#d8342a', '#5a0a14'];
+  for (let i = 0; i < 3; i++) spawnP({ tex: TX.splat, color: pick([P[0], P[1], P[2]]), x: x + rand(-0.6, 0.6) * s, y: y + rand(0.3, 1.5) * s, z: 0.3 + i * 0.1, size: 0.5 * s, size2: rand(2.2, 3.2) * s, life: rand(0.5, 0.8), rot: rand(0, TAU), vr: rand(-2, 2) });
+  for (let i = 0; i < 18 * s; i++) spawnP({ tex: pick(TX.blobs), color: pick([P[0], P[2], P[3]]), x: x + rand(-0.4, 0.4) * s, y: y + rand(0.3, 1.6) * s, z: rand(0.3, 1.1), vx: rand(-9, 9), vy: rand(-1, 10), grav: 18, drag: 1.8, size: rand(0.2, 0.6), size2: 0.05, life: rand(0.5, 1.0), rot: rand(0, TAU), vr: rand(-6, 6) });
 }
 
 // ---------------------------------------------------------------- arcos de corte (shader)
@@ -238,8 +240,25 @@ function daggerMesh() {
 }
 function spawnArrow(x, y, vx, vy) { const p = { kind: 'arrow', x, y, vx, vy, w: 0.5, h: 0.2, life: 3, dmg: 12, friendly: false, m: arrowMesh(), stuck: 0 }; PROJ.push(p); return p; }
 function spawnDagger(x, y, vx, vy) { const p = { kind: 'dagger', x, y, vx, vy, w: 0.5, h: 0.3, life: 1.2, dmg: 14, friendly: true, m: daggerMesh(), hit: new Set() }; PROJ.push(p); SFX.fire(); return p; }
-function spawnShock(x, y, dir, speed, dmg = 16, h = 1.3) {
+const _crystalGeo = (() => { const g = new THREE.ConeGeometry(1, 1, 4, 1); g.translate(0, 0.5, 0); return g; })();
+const _arcMat = { body: null, core: null };
+function spawnShock(x, y, dir, speed, dmg = 16, h = 1.3, theme) {
   const g = new THREE.Group(); scene.add(g);
+  if (theme === 'arcane') {
+    // onda de cristais roxos com núcleo ciano: mais espinhos, maiores, crescendo e pulsando
+    if (!_arcMat.body) { _arcMat.body = toon('#8a4ae8', { emissive: '#3a0a7a', emissiveIntensity: 0.9 }); _arcMat.core = new THREE.MeshBasicMaterial({ color: '#7af8ff', fog: false }); }
+    const kids = [];
+    for (let i = 0; i < 11; i++) {
+      const hh = h * 1.7 * (1 - i * 0.065) * rand(0.75, 1.1), c = new THREE.Group();
+      c.position.set(-i * 0.3 * dir + rand(-0.1, 0.1), 0, rand(-1.3, 1.3)); c.rotation.set(rand(-0.25, 0.25), rand(0, TAU), -dir * rand(0.15, 0.45));
+      const b = new THREE.Mesh(_crystalGeo, _arcMat.body); b.scale.set(0.32, hh, 0.32); b.castShadow = true; c.add(b);
+      const k = new THREE.Mesh(_crystalGeo, _arcMat.core); k.scale.set(0.2, hh * 1.18, 0.2); k.position.x = 0.06; c.add(k);
+      c.userData = { ph: rand(0, 6), d: i * 0.025 }; g.add(c); kids.push(c);
+    }
+    const glow = new THREE.Mesh(GEO.plane, new THREE.MeshBasicMaterial({ map: TX.glow, color: '#9a5aff', transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false })); glow.scale.set(4.2, 2.4, 1); glow.position.set(-dir * 1.2, 0.8, 0.6); glow.layers.set(LAYER_FX); g.add(glow);
+    const p = { kind: 'shock', arcane: true, x, y, vx: dir * speed, vy: 0, w: 1.3, h: h * 1.4, life: 2.2, dmg, friendly: false, m: g, kids, t: 0 };
+    ringFX(x, y + 0.3, 4, '#6af0ff', 0.3); PROJ.push(p); return p;
+  }
   for (let i = 0; i < 5; i++) part(g, GEO.cone, toonC(i % 2 ? '#ffb24a' : '#ff6a2a', { emissive: '#6a1a00' }), [-i * 0.35 * dir, 0, rand(-1, 1)], [0.3, h * (1 - i * 0.15) * 1.2, 0.3], [0, 0, -dir * 0.3]);
   const p = { kind: 'shock', x, y, vx: dir * speed, vy: 0, w: 0.9, h, life: 2.2, dmg, friendly: false, m: g };
   PROJ.push(p); return p;
@@ -250,8 +269,18 @@ function spawnWind(x, y, dir) {
   for (let i = 0; i < 6; i++) spawnP({ tex: TX.streak, color: '#c8ffe8', add: true, x: x + rand(-1.4, 1.4), y: y + rand(0.2, 1.4), z: 0.9, size: 0.25, size2: 0.05, sx: dir * 6, vx: dir * 6, life: 0.3 });
   return p;
 }
-function spawnOrb(x, y, vx, vy, dmg = 14) {
+function spawnOrb(x, y, vx, vy, dmg = 14, theme) {
   const g = new THREE.Group(); scene.add(g);
+  if (theme === 'arcane') {
+    // orbe arcana: núcleo branco-ciano, casca roxa, halo aditivo e anel girando
+    const add = (map, color, s, op) => { const m = new THREE.Mesh(GEO.plane, new THREE.MeshBasicMaterial({ map, color, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); m.scale.set(s, s, 1); m.layers.set(LAYER_FX); g.add(m); return m; };
+    add(TX.glow, '#8a4aff', 3.4, 0.9); const ring = add(TX.ring, '#6af0ff', 1.6, 0.9);
+    const shell = new THREE.Mesh(GEO.sph, new THREE.MeshBasicMaterial({ color: '#a060ff', transparent: true, opacity: 0.85 })); shell.scale.setScalar(0.42); g.add(shell);
+    const core = new THREE.Mesh(GEO.sph, new THREE.MeshBasicMaterial({ color: '#e8ffff' })); core.scale.setScalar(0.24); g.add(core);
+    add(TX.glow, '#c8ffff', 1.3, 1);
+    const p = { kind: 'orb', arcane: true, x, y, vx, vy, w: 0.7, h: 0.7, life: 4, dmg, friendly: false, m: g, shell, ring }; PROJ.push(p);
+    glowFlash(x, y, 3.5, '#9a5aff', 0.25); return p;
+  }
   const core = new THREE.Mesh(GEO.sph, new THREE.MeshBasicMaterial({ color: '#fff0c0' })); core.scale.setScalar(0.22); g.add(core);
   const shell = new THREE.Mesh(GEO.sph, new THREE.MeshBasicMaterial({ color: '#ff5a1a', transparent: true, opacity: 0.7 })); shell.scale.setScalar(0.36); g.add(shell);
   const p = { kind: 'orb', x, y, vx, vy, w: 0.6, h: 0.6, life: 4, dmg, friendly: false, m: g }; PROJ.push(p); return p;

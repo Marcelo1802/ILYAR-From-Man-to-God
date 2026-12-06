@@ -53,7 +53,7 @@ function initMaterials6() {
 
 // ---------------------------------------------------------------- helpers visuais
 function lavaPit(x0, x1, y = 1, depthZ = 6) {
-  addWater(x0, x1, y, { hi: '#fff4a0', mid: '#ff5a10', deep: '#7a1004' }, 2.45, 16);
+  addWater(x0, x1, y, { hi: '#fff4a0', mid: '#ff5a10', deep: '#7a1004', glint: 0 }, 2.45, 16);
   const basin = part(world, GEO.box, MAT.basalt, [(x0 + x1) / 2, (y - 0.25 - 22) / 2, -0.05], [x1 - x0 + 0.02, y - 0.25 + 22, 4.9]); basin.castShadow = false;
   const lip = part(world, GEO.box, MAT.magma, [(x0 + x1) / 2, y - 0.12, 2.46], [x1 - x0, 0.24, 0.02]); lip.castShadow = false;
   hazards.push({ x0, y0: -40, x1, y1: y + 0.3, kind: 'lava', dmg: 99, lethal: true });
@@ -665,7 +665,7 @@ function decorL6D() {
   part(T, GEO.box, MAT.basaltCap, [0, 0.5, 0], [9, 1, 3]); part(T, GEO.box, MAT.basalt, [0, 4, -0.6], [3.6, 6, 0.8]);
   for (const sx of [-2, 2]) { part(T, GEO.box, MAT.basalt, [sx, 2.4, 0], [0.6, 1.8, 1.8]); part(T, GEO.cone, MAT.gold, [sx, 3.8, 0], [0.3, 0.8, 0.3]); }
   for (const sx of [-1, 1]) for (let i = 0; i < 26; i++) inst('tchain', GEO.chain, MAT.inst, [510 + sx * (2.5 + i * 0.5), 13 - Math.sin(i / 25 * Math.PI) * 3, -8.4], [0, i % 2 ? Math.PI / 2 : 0, 0], 0.22, '#3a3034');
-  addWater(474, 552, -1.5, { hi: '#fff4a0', mid: '#ff5a10', deep: '#7a1004' }, 10, 30);
+  addWater(474, 552, -1.5, { hi: '#fff4a0', mid: '#ff5a10', deep: '#7a1004', glint: 0 }, 10, 30);
   for (const bx of [480, 540]) brazier(bx, 7, -2, 'fire');
   banner(498, 22, -3.6, 2, 7, MAT.clothR); banner(522, 22, -3.6, 2, 7, MAT.clothR);
   const pg = new THREE.Group(); pg.position.set(545, 7, -2.2); world.add(pg);

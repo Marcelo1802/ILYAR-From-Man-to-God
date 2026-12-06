@@ -477,7 +477,7 @@ function pollInput() {
   Input.jumpHeld = k('Space', 'KeyW', 'ArrowUp'); Input.jumpP = p('Space', 'KeyW', 'ArrowUp');
   Input.atkP = p('KeyJ', 'Mouse0'); Input.atkHeld = k('KeyJ', 'Mouse0'); Input.swapP = p('KeyR', 'Tab'); Input.kickP = p('KeyK', 'Mouse2'); Input.dashP = p('KeyS');
   Input.specP = p('KeyQ', 'KeyL'); Input.interP = p('KeyE'); Input.pauseP = p('Escape', 'KeyP'); Input.startP = p('Enter', 'NumpadEnter', 'Mouse0', 'Space');
-  Input.mUp = p('ArrowUp', 'KeyW'); Input.mDown = p('ArrowDown', 'KeyS'); Input.mOk = p('Enter', 'NumpadEnter', 'Space', 'KeyJ'); Input.mBack = p('Escape', 'Backspace', 'KeyP');
+  Input.mUp = p('ArrowUp', 'KeyW'); Input.mDown = p('ArrowDown', 'KeyS'); Input.mOk = p('Enter', 'NumpadEnter', 'Space', 'KeyJ'); Input.mBack = p('Escape', 'Backspace', 'KeyP'); Input.buildP = p('KeyB', 'KeyI');
   const pads = navigator.getGamepads ? navigator.getGamepads() : [];
   const gp = pads && pads[0];
   if (gp) {
@@ -485,7 +485,7 @@ function pollInput() {
     const ax = gp.axes[0] || 0; if (Math.abs(ax) > 0.3) mx = Math.sign(ax); if (b(14)) mx = -1; if (b(15)) mx = 1;
     if (b(0)) Input.jumpHeld = true; if (bp(0)) { Input.jumpP = true; Input.startP = true; }
     if (bp(2)) Input.atkP = true; if (b(2)) Input.atkHeld = true; if (bp(13)) Input.swapP = true; if (bp(3)) Input.kickP = true; if (bp(1) || bp(5)) Input.dashP = true;
-    if (bp(4) || bp(7)) Input.specP = true; if (bp(9)) Input.pauseP = true; if (bp(12) || bp(3)) Input.interP = Input.interP || bp(12);
+    if (bp(4) || bp(7)) Input.specP = true; if (bp(9)) Input.pauseP = true; if (bp(8)) Input.buildP = true; if (bp(12) || bp(3)) Input.interP = Input.interP || bp(12);
     if (bp(12)) Input.mUp = true; if (bp(13)) Input.mDown = true; if (bp(0)) Input.mOk = true; if (bp(1) || bp(9)) Input.mBack = true;
     const ay = gp.axes[1] || 0; if (Math.abs(ay) > 0.6 && !_padPrev.stick) { if (ay < 0) Input.mUp = true; else Input.mDown = true; }
     _padPrev = gp.buttons.map((x) => x.pressed); _padPrev.stick = Math.abs(ay) > 0.6;

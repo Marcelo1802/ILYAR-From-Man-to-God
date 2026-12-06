@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lâmina das Areias — Fase 1: A Queda do Porto</title>
+<title>ILYAR: De Homem a Deus</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:100%;height:100%;overflow:hidden;background:#0b0610;color:#f3e6d0;
@@ -67,19 +67,30 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:none
 #interact{position:absolute;transform:translate(-50%,-100%);font-size:18px;opacity:0;transition:opacity .2s;white-space:nowrap;
   text-shadow:0 2px 0 #000,0 0 6px #000}
 
-/* shop tooltip (estilo das capturas) */
-#tooltip{position:absolute;width:520px;transform:translate(-50%,-100%);opacity:0;transition:opacity .15s;filter:drop-shadow(0 8px 0 rgba(0,0,0,.45))}
-#tooltip .head{position:relative;height:120px;background:repeating-linear-gradient(115deg,#9c7a22 0 60px,#b08a2a 60px 120px);
-  border:3px solid #2a1a08;box-shadow:inset 0 0 0 3px #e8c860;display:flex;align-items:center;padding-left:150px}
-#tooltip .ico{position:absolute;left:4px;top:-18px;width:150px;height:150px}
-#tooltip .nm{font-size:34px;font-variant:small-caps;color:#fff6dc;text-shadow:0 2px 0 #3a2408;letter-spacing:1px}
-#tooltip .rr{font-size:17px;font-variant:small-caps;color:#2a1a08;margin-top:4px;padding-top:4px;border-top:2px solid #f0dc9a;display:inline-block}
-#tooltip .body{background:#110b20;border:3px solid #2a1a08;border-top:none;box-shadow:inset 0 0 0 3px #e8c860;padding:22px 26px 26px;
-  font-size:21px;color:#e8e0f0;font-family:Georgia,serif;position:relative}
-#tooltip .body:after{content:'';position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);border:18px solid transparent;border-top-color:#e8c860;border-bottom:0}
-#tooltip em{color:#ff8a3a;font-style:normal}
-#tooltip .price{margin-top:14px;font-size:18px;color:#f3d08a;font-family:Arial,sans-serif}
-#tooltip.cant .price{color:#ff5a4a}
+/* tooltip da loja de medalhões */
+#tooltip{position:absolute;width:min(440px,86vw);transform:translate(-50%,-100%);opacity:0;transition:opacity .15s;--rc:#4a9af0;--rd:#0e2448;--ax:50%;
+  filter:drop-shadow(0 12px 18px rgba(0,0,0,.6))}
+#tooltip .ico{position:absolute;left:-30px;top:-42px;width:132px;height:132px;z-index:2;filter:drop-shadow(0 5px 6px rgba(0,0,0,.55))}
+#tooltip .head{position:relative;padding:14px 18px 12px 112px;min-height:78px;border:2px solid #e8c860;border-bottom:0;border-radius:7px 7px 0 0;overflow:hidden;
+  background:linear-gradient(100deg,var(--rd) 0%,color-mix(in srgb,var(--rc) 45%,var(--rd)) 62%,var(--rc) 130%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),inset 0 -14px 24px rgba(0,0,0,.25)}
+#tooltip .head::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.06) 0 16px,transparent 16px 32px);pointer-events:none}
+#tooltip .head::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#ffe7a0,transparent)}
+#tooltip .rr{position:relative;display:inline-block;font:bold 10.5px Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#120a14;background:var(--rc);padding:3px 9px 2px;border-radius:3px;box-shadow:0 0 12px color-mix(in srgb,var(--rc) 70%,transparent)}
+#tooltip .nm{position:relative;font-size:27px;font-variant:small-caps;font-weight:bold;color:#fff6dc;text-shadow:0 2px 0 rgba(0,0,0,.65),0 0 18px color-mix(in srgb,var(--rc) 50%,transparent);margin-top:5px;line-height:1.05;letter-spacing:.5px}
+#tooltip .body{background:linear-gradient(180deg,#1a1230,#0c0716);border:2px solid #e8c860;border-top:0;border-radius:0 0 7px 7px;padding:14px 20px 13px;
+  font-size:16.5px;line-height:1.45;color:#e9e2f2;font-family:Georgia,serif;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 0 18px 30px rgba(0,0,0,.35)}
+#tooltip em{color:#ffb04a;font-style:normal;text-shadow:0 0 10px rgba(255,140,40,.35)}
+#tooltip .price{display:flex;align-items:center;gap:8px;margin-top:11px;padding-top:10px;border-top:1px solid rgba(232,200,96,.22);font:bold 14.5px Arial,sans-serif;color:#f3d08a;letter-spacing:.5px}
+#tooltip .price .key{margin:0}
+#tooltip .price .cost{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:17px}
+#tooltip .cico{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a8,#f0b838 55%,#a06a10);box-shadow:0 0 0 1.5px #3a2008}
+#tooltip.cant .cost{color:#ff6a5a}
+#tooltip .need{font-size:11px;color:#ff8a7a;letter-spacing:1px;text-transform:uppercase}
+#tooltip .arrow{position:absolute;left:var(--ax);bottom:-13px;transform:translateX(-50%);border:13px solid transparent;border-top-color:#e8c860;border-bottom:0}
+#tooltip.side{transform:translate(0,-50%)}#tooltip.side.l{transform:translate(-100%,-50%)}
+#tooltip.side .arrow{left:-13px;top:var(--ay,50%);bottom:auto;transform:translateY(-50%);border:13px solid transparent;border-right:13px solid #e8c860;border-left:0}
+#tooltip.side.l .arrow{left:auto;right:-13px;border-right:0;border-left:13px solid #e8c860}
+#tooltip.side.l .ico{left:auto;right:-30px}#tooltip.side.l .head{padding:14px 112px 12px 18px;text-align:right}
 #tooltip.shake{animation:shk .3s}
 @keyframes shk{20%{margin-left:-10px}40%{margin-left:10px}60%{margin-left:-6px}80%{margin-left:6px}}
 
@@ -197,6 +208,131 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:none
 .stats{margin-top:18px;font-size:20px;line-height:1.55;min-width:420px;background:rgba(0,0,0,.4);padding:18px 40px;border-top:3px solid #c99434;border-bottom:3px solid #c99434}
 .stats div{display:flex;justify-content:space-between;gap:40px}
 .rank{font-size:96px;line-height:1;font-weight:900;font-style:italic;color:#ffd24a;-webkit-text-stroke:4px #3a1206;text-shadow:0 10px 0 #3a1206;margin-top:10px}
+
+/* ---------- tela de título (ILYAR) ---------- */
+#title{background:linear-gradient(90deg,rgba(10,3,8,.92) 0%,rgba(10,3,8,.72) 30%,rgba(10,3,8,.18) 58%,rgba(10,3,8,0) 72%),radial-gradient(ellipse at 70% 50%,transparent 40%,rgba(6,1,4,.55) 100%);justify-content:flex-start;align-items:stretch}
+.tLeft{position:absolute;left:6.5vw;top:50%;transform:translateY(-50%);width:min(560px,44vw);display:flex;flex-direction:column;align-items:center;animation:tIn 1.1s cubic-bezier(.2,.8,.2,1)}
+@keyframes tIn{from{opacity:0;transform:translate(-30px,-50%)}to{opacity:1;transform:translate(0,-50%)}}
+.tEyebrow{font-size:14px;letter-spacing:9px;text-transform:uppercase;color:#c99a5a;opacity:.85}
+.tLogo{font-size:clamp(96px,10.5vw,168px);font-weight:900;letter-spacing:.14em;margin-right:-.14em;line-height:1;margin-top:4px;
+  background:linear-gradient(180deg,#fff6de 0%,#f6d38a 38%,#c27a26 62%,#7a3c10 74%,#f4cf80 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 5px 0 #3a0e0a) drop-shadow(0 0 34px rgba(255,140,60,.32))}
+.tRule{display:flex;align-items:center;gap:14px;width:86%;margin-top:6px}
+.tRule i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#d9a64a)}.tRule i:last-child{background:linear-gradient(90deg,#d9a64a,transparent)}
+.tRule b{color:#e0b35a;font-size:12px;font-weight:normal}
+.tSub{margin-top:10px;font-size:28px;letter-spacing:12px;margin-right:-12px;font-variant:small-caps;color:#f3c87a;text-shadow:0 2px 0 #2a0806}
+.tTag{margin-top:12px;font-size:16px;font-style:italic;color:#e6d4b6;opacity:.8;letter-spacing:.5px}
+.tCard{margin-top:34px;padding:30px 46px 22px;width:440px}
+.tCard .logo1{font-size:12px;letter-spacing:3px;white-space:nowrap}
+.tCard .menu{min-width:330px;margin-top:12px}
+.tCard .mItem{font-size:19px;padding:10px 40px}
+.tCard .mHint{margin-top:14px;font-size:11px}
+.tFoot{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:space-between;padding:0 32px;font-size:12px;letter-spacing:4px;text-transform:uppercase;color:rgba(230,210,180,.45)}
+body.cOpen .tLeft,body.cOpen #pause .card{visibility:hidden}
+/* ---------- tela de controles ---------- */
+#controls{background:rgba(8,2,8,.55)}
+.ctrlCard{padding:34px 56px 24px;max-width:min(980px,92vw)}
+.ctrlCard .big{font-size:52px;color:#3a220e}
+.cGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px 46px;margin-top:20px;text-align:left}
+.cHead{font-size:13px;letter-spacing:6px;text-transform:uppercase;color:#8a1a12;border-bottom:1px solid rgba(90,50,20,.45);padding-bottom:5px;margin-bottom:8px}
+.cRow{display:flex;align-items:center;gap:6px;min-height:30px;color:#3a2410;font-size:16px}
+.cRow em{font-style:normal;margin-left:auto;padding-left:16px;text-align:right}
+.cRow small{font-size:12px;color:#7a5634;font-style:italic}
+.cNote{font-size:13px;font-style:italic;color:#7a5634;margin-top:6px}
+.kc{display:inline-block;min-width:28px;text-align:center;padding:3px 8px;font-size:12px;font-weight:bold;letter-spacing:1px;color:#3a2410;
+  background:linear-gradient(180deg,#fbf0d4,#dcc08a);border:1px solid #6a4420;border-radius:5px;box-shadow:0 2px 0 #6a4420,inset 0 1px 0 rgba(255,255,255,.7)}
+.ctrlCard .menu{min-width:260px;margin-top:16px}
+@media (max-height:760px){.tLogo{font-size:92px}.tCard{margin-top:22px;padding:24px 40px 18px}.tCard .mItem{font-size:17px;padding:8px 36px}.cRow{min-height:26px;font-size:14px}.ctrlCard .big{font-size:40px}}
+
+/* ---------- mapa de Erezar ---------- */
+#mapScreen{background:radial-gradient(ellipse at center,rgba(20,8,6,.82),rgba(6,2,2,.96));justify-content:flex-end;padding-bottom:2.2vh}
+body.mapOpen .tLeft,body.mapOpen #pause .card,body.mapOpen #death .card,body.mapOpen #win .card{visibility:hidden}
+.mapHead{position:absolute;top:1.6vh;left:0;right:0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.mapTitle{font-size:clamp(34px,4.6vh,52px);font-weight:900;letter-spacing:.3em;margin-right:-.3em;line-height:1;
+  background:linear-gradient(180deg,#fff6de,#f2c870 50%,#a8601c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #2a0806)}
+#mapFrame{position:relative;width:min(95vw,calc((91vh - 70px) * 1.6));aspect-ratio:1.6;border-radius:4px;
+  box-shadow:0 0 0 2px #1a0c06,0 0 0 7px #8a5a26,0 0 0 9px #2a1406,0 30px 80px rgba(0,0,0,.8);animation:cardIn .45s cubic-bezier(.2,.9,.3,1.1)}
+#mapCv{width:100%;height:100%;display:block;border-radius:3px}
+.mapCard{position:absolute!important;right:2.6%;bottom:5%;width:min(30%,380px);margin:0!important;padding:26px 30px 18px!important;text-align:center}
+.mapCard .logo1{font-size:11px;letter-spacing:3px;white-space:nowrap}
+.mapName{font-size:clamp(20px,2.4vw,28px);font-weight:900;font-variant:small-caps;color:#3a1a08;margin-top:4px;line-height:1.05}
+.mapLbl{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:#8a5a30;margin-top:12px}
+.mapBoss{font-size:15px;font-style:italic;color:#8a1a12;margin-top:2px}
+.mapDesc{font-size:13.5px;line-height:1.4;color:#3a2410;margin-top:8px}
+.mapBtns{display:flex;flex-direction:column;gap:2px;margin-top:12px}
+.mapBtns .mItem{font-size:14px;padding:7px 34px;letter-spacing:3px;white-space:nowrap}
+.mapBtns .mItem:hover{color:#fbecc8;background:linear-gradient(90deg,transparent,rgba(130,22,14,.7) 18%,rgba(130,22,14,.7) 82%,transparent)}
+.mapCard .mHint{margin-top:8px;font-size:10px;letter-spacing:2px;white-space:nowrap}
+@media (max-height:800px){.mapDesc{font-size:12px}.mapCard{padding:18px 22px 12px!important}.mapName{font-size:20px}}
+
+/* ---------- HUD: espaços de poder ---------- */
+#relics{align-items:center}
+#relics .rEmpty{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#140a12 55%,#5a4028 58%,#2a1a10 70%);box-shadow:0 0 0 2px #120810;opacity:.85}
+#relics .rKey{font-size:11px;min-width:20px;padding:0 5px;margin-left:4px;opacity:.85}
+#relics .rStash{font-size:13px;font-weight:bold;color:#ffd27a;text-shadow:0 2px 0 #000}
+/* ---------- tela de Build ---------- */
+#buildScreen{background:radial-gradient(ellipse at 40% 45%,rgba(40,18,30,.86),rgba(6,2,6,.97) 75%);justify-content:flex-start;padding-top:2.5vh}
+body.buildOpen #pause .card{visibility:hidden}
+body.buildOpen #zoneName,body.buildOpen #prompt,body.buildOpen #interact,body.buildOpen #tooltip,body.buildOpen #toast{opacity:0!important}
+#buildScreen::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:repeating-conic-gradient(from 0deg at 36% 50%,rgba(255,200,110,.05) 0 4deg,transparent 4deg 13deg);mask:radial-gradient(circle at 36% 50%,#000 10%,transparent 60%);-webkit-mask:radial-gradient(circle at 36% 50%,#000 10%,transparent 60%)}
+.bHead{display:flex;flex-direction:column;align-items:center;position:relative}
+.bTitle{font-size:clamp(40px,6vh,64px);font-weight:900;letter-spacing:.22em;margin-right:-.22em;line-height:1.05;
+  background:linear-gradient(180deg,#fff6de,#f2c870 48%,#a8601c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #2a0806) drop-shadow(0 0 26px rgba(255,150,60,.25))}
+.bSub{margin-top:6px;font-size:15px;letter-spacing:2px;color:#d8c4a0}.bSub b{color:#ffd27a}
+.bSub .cico,.lp .cico{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;background:radial-gradient(circle at 35% 35%,#fff3a8,#f0b838 55%,#a06a10);box-shadow:0 0 0 1.5px #3a2008}
+.bMain{position:relative;flex:1;display:flex;gap:4vw;align-items:center;justify-content:center;width:100%;padding:0 4vw 8vh}
+.bLeft{display:flex;flex-direction:column;align-items:center;gap:1.6vh;min-width:0}
+.bLbl{display:flex;align-items:center;gap:14px;width:100%;font-size:13px;letter-spacing:6px;text-transform:uppercase;color:#c99a5a}
+.bLbl i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(217,166,74,.7))}.bLbl i:last-child{background:linear-gradient(90deg,rgba(217,166,74,.7),transparent)}
+.bLbl em{font-style:normal;color:#ffd27a}
+.bSlots{display:flex;gap:clamp(14px,2vw,30px);padding:18px 10px 34px}
+.sock{--rc:#c9a25a;position:relative;width:clamp(96px,15vh,152px);aspect-ratio:1;border-radius:50%;cursor:pointer;transition:transform .15s;
+  background:conic-gradient(from 20deg,#7a4a16,#f4d68a,#9a6420,#e8c060,#6a3a10,#f4d68a,#7a4a16);box-shadow:0 0 0 3px #1a0c10,0 10px 22px rgba(0,0,0,.65)}
+.sock::before{content:'';position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle at 50% 40%,#2a1a26,#0b0610 70%);box-shadow:inset 0 6px 14px rgba(0,0,0,.85),0 0 0 2px #2a1408}
+.sock::after{content:'';position:absolute;inset:-7px;border-radius:50%;border:2px solid transparent;transition:all .15s}
+.sock canvas{position:absolute;left:-14%;top:-14%;width:128%;height:128%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6)) drop-shadow(0 0 14px color-mix(in srgb,var(--rc) 55%,transparent))}
+.sock .eIn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:rgba(230,200,150,.35)}
+.sock.empty::before{background:radial-gradient(circle at 50% 40%,#22161e,#0b0610 70%),repeating-radial-gradient(circle,transparent 0 9px,rgba(255,210,140,.05) 9px 10px)}
+.sock.locked{filter:grayscale(.85) brightness(.55)}
+.sock.locked:not(.far){filter:grayscale(.55) brightness(.8)}
+.sock .lock{position:absolute;left:50%;top:44%;width:30%;height:24%;transform:translate(-50%,-30%);background:linear-gradient(180deg,#e8c060,#8a5a1c);border-radius:4px;box-shadow:0 0 0 2px #1a0c10;z-index:1}
+.sock .lock::before{content:'';position:absolute;left:18%;right:18%;bottom:90%;height:70%;border:4px solid #c8a050;border-bottom:0;border-radius:40% 40% 0 0;box-shadow:0 -1px 0 #1a0c10}
+.sock .lp{position:absolute;left:0;right:0;top:66%;text-align:center;font:bold 13px Arial,sans-serif;color:#ffd27a;z-index:1;letter-spacing:1px}
+.sock .sNum{position:absolute;left:50%;bottom:-27px;transform:translateX(-50%);font-size:13px;letter-spacing:2px;color:#c99a5a;font-weight:bold}
+.sock.sel{transform:scale(1.07)}
+.sock.sel::after{border-color:#ffe7a0;box-shadow:0 0 22px rgba(255,210,120,.75),inset 0 0 12px rgba(255,210,120,.4);animation:sockP 1.2s ease-in-out infinite}
+.sock.filled.sel::after{border-color:color-mix(in srgb,var(--rc) 60%,#fff);box-shadow:0 0 26px var(--rc)}
+.sock.sel .sNum{color:#ffe7a0}
+.sock.target:not(.sel)::after{border:2px dashed rgba(255,210,120,.6);animation:spin 6s linear infinite}
+@keyframes sockP{50%{box-shadow:0 0 34px rgba(255,210,120,.95),inset 0 0 18px rgba(255,210,120,.5)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bStash{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;max-width:min(760px,58vw);min-height:96px;padding:8px}
+.bEmpty{max-width:460px;text-align:center;font-style:italic;color:rgba(230,210,180,.55);font-size:15px;line-height:1.5;padding:18px 0}
+.mini{--rc:#c9a25a;position:relative;width:clamp(64px,10.5vh,96px);aspect-ratio:1;border-radius:50%;cursor:pointer;transition:transform .15s;
+  background:radial-gradient(circle,#140a12 58%,#6a4a20 60%,#2a1a10 72%);box-shadow:0 0 0 2px #1a0c10,0 6px 12px rgba(0,0,0,.6)}
+.mini canvas{position:absolute;left:-10%;top:-10%;width:120%;height:120%}
+.mini.sel{transform:scale(1.12)}.mini.sel::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid #ffe7a0;box-shadow:0 0 20px var(--rc)}
+.mini.pend::before{content:'NOVO';position:absolute;left:50%;top:-14px;transform:translateX(-50%);font:bold 10px Arial;letter-spacing:2px;color:#1a0c10;background:#ffd27a;padding:1px 6px;border-radius:3px;z-index:2}
+.bDetail{--rc:#c9a25a;--rd:#2a1a10;position:relative;width:min(400px,32vw);flex:none;margin-top:60px;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
+#bIco{position:absolute;left:50%;top:-118px;width:200px;height:200px;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+.bdHead{position:relative;padding:90px 22px 14px;text-align:center;border:2px solid #e8c860;border-bottom:0;border-radius:8px 8px 0 0;overflow:hidden;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 55%,var(--rd)),var(--rd))}
+.bdHead::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 16px,transparent 16px 32px)}
+.bdHead .rr{position:relative;display:inline-block;font:bold 10.5px Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#120a14;background:var(--rc);padding:3px 9px 2px;border-radius:3px}
+.bdHead .nm{position:relative;font-size:28px;font-weight:bold;font-variant:small-caps;color:#fff6dc;margin-top:6px;text-shadow:0 2px 0 rgba(0,0,0,.6);line-height:1.05}
+.bdHead .st{position:relative;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,240,210,.7);margin-top:6px;min-height:14px}
+.bdBody{background:linear-gradient(180deg,#1a1230,#0c0716);border:2px solid #e8c860;border-top:1px solid rgba(232,200,96,.5);border-radius:0 0 8px 8px;padding:16px 22px 16px;min-height:170px;display:flex;flex-direction:column}
+#bDesc{font-size:16.5px;line-height:1.5;color:#e9e2f2;font-family:Georgia,serif;flex:1}
+#bDesc em{color:#ffb04a;font-style:normal}
+.bAct{margin-top:14px;text-align:center;font-size:15px;letter-spacing:4px;color:#fbecc8;padding:10px 12px;cursor:pointer;
+  background:linear-gradient(90deg,transparent,rgba(170,24,30,.85) 15%,rgba(170,24,30,.85) 85%,transparent);text-shadow:0 2px 0 #1a0408}
+.bAct.off{opacity:.4;cursor:default}
+.bMsg{margin-top:8px;text-align:center;font-size:13px;color:#9fe0a0;opacity:0;transition:opacity .2s;min-height:16px}.bMsg.on{opacity:1}.bMsg.bad{color:#ff8a7a}
+.bDetail.blank #bIco{display:none}.bDetail.blank .bdHead{padding-top:26px}
+.bFoot{position:absolute;bottom:2.4vh;left:0;right:0;display:flex;justify-content:center;gap:28px;font-size:13px;letter-spacing:1px;color:rgba(230,210,180,.6)}
+.bFoot .key{font-size:11px;margin:0 2px}
+@media (max-height:760px){.bdBody{min-height:130px}#bDesc{font-size:14.5px}.bdHead .nm{font-size:23px}#bIco{width:160px;height:160px;top:-92px}.bdHead{padding-top:72px}}
 #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;letter-spacing:6px;z-index:30;background:#0b0610}
 </style>
 <script type="importmap">
@@ -222,32 +358,85 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:none
   <div id="zoneName"><div class="a" id="zoneA"></div><div class="line"></div><div class="b" id="zoneB"></div><div class="line"></div></div>
   <div id="prompt"></div>
   <div id="interact"></div>
-  <div id="tooltip"><div class="head"><canvas class="ico" id="ttIco" width="300" height="300"></canvas><div><div class="nm" id="ttName"></div><div class="rr" id="ttRar"></div></div></div><div class="body"><div id="ttDesc"></div><div class="price" id="ttPrice"></div></div></div>
+  <div id="tooltip"><canvas class="ico" id="ttIco" width="300" height="300"></canvas><div class="head"><div class="rr" id="ttRar"></div><div class="nm" id="ttName"></div></div><div class="body"><div id="ttDesc"></div><div class="price" id="ttPrice"></div></div><div class="arrow"></div></div>
   <div id="bossBar"><div class="track"><div class="lag" id="bossLag"></div><div class="fill" id="bossFill"></div><div class="num" id="bossNum"></div></div><div class="nm" id="bossName">Gorvak, o Inquebrável</div></div>
   <div id="letterTop" class="letter"></div><div id="letterBot" class="letter"></div>
   <div id="bossCard"><div class="t1">GORVAK</div><div class="t2">o Inquebrável · General da Horda Rubra</div></div>
   <div id="dmgLayer"></div>
   <div id="toast"></div>
   <div id="title" class="screen">
-    <div class="logo1">FASE I · A QUEDA DO PORTO</div>
-    <div class="logo2">Lâmina<br>das Areias</div>
-    <div class="logo3">um príncipe · uma espada · uma horda inteira</div>
-    <div class="press">PRESSIONE ENTER OU CLIQUE</div>
-    <div class="ctrl">
-      <div><span class="key">A</span><span class="key">D</span></div><div>mover</div>
-      <div><span class="key">ESPAÇO</span></div><div>pular · no ar: pulo duplo · contra a parede: correr na parede</div>
-      <div><span class="key">S</span></div><div>esquiva acrobática (atravessa inimigos)</div>
-      <div><span class="key">J</span> / clique</div><div>atacar (combo de 3)</div>
-      <div><span class="key">K</span> / botão direito</div><div>chute — jogue inimigos em paredes e espinhos</div>
-      <div><span class="key">Q</span> / <span class="key">L</span></div><div>ataque especial (barra azul)</div>
-      <div><span class="key">R</span></div><div>trocar arma: espada / arco (mire com o mouse, segure clique/J para carregar)</div>
-      <div><span class="key">E</span></div><div>interagir · <span class="key">ESC</span> pausa</div>
+    <div class="tLeft">
+      <div class="tEyebrow">uma lenda de Erezar</div>
+      <div class="tLogo">ILYAR</div>
+      <div class="tRule"><i></i><b>◆</b><i></i></div>
+      <div class="tSub">De Homem a Deus</div>
+      <div class="tTag">Seis deuses governam o reino. Um mortal tomará seus tronos.</div>
+      <div class="card tCard"><div class="logo1" id="tPhase">FASE I · A QUEDA DO PORTO</div><div class="cardRule"></div><div class="menu"></div><div class="mHint">↑ ↓ escolher · ENTER confirmar</div></div>
     </div>
+    <div class="tFoot"><span>protótipo · v0.7</span><span id="tFootR">teclado · mouse · controle</span></div>
   </div>
-  <div id="pause" class="screen hidden"><div class="card"><i class="cc tl"></i><i class="cc tr"></i><i class="cc bl"></i><i class="cc br"></i><div class="big" style="color:#fff">PAUSA</div><div class="sub" id="pauseSub"></div><div class="cardRule"></div><div class="ctrlPanel hidden" id="ctrlPanel"></div><div class="menu"></div><div class="mHint">↑ ↓ escolher · ENTER confirmar · ESC voltar</div></div></div>
+  <div id="pause" class="screen hidden"><div class="card"><i class="cc tl"></i><i class="cc tr"></i><i class="cc bl"></i><i class="cc br"></i><div class="big" style="color:#fff">PAUSA</div><div class="sub" id="pauseSub"></div><div class="cardRule"></div><div class="menu"></div><div class="mHint">↑ ↓ escolher · ENTER confirmar · ESC voltar</div></div></div>
   <div id="death" class="screen hidden"><div class="card"><i class="cc tl"></i><i class="cc tr"></i><i class="cc bl"></i><i class="cc br"></i><div class="big">VOCÊ CAIU</div><div class="sub">As areias ainda não terminaram com você…</div><div class="cardRule"></div><div class="menu"></div><div class="mHint">↑ ↓ escolher · ENTER confirmar</div></div></div>
   <div id="win" class="screen hidden"><div class="card"><i class="cc tl"></i><i class="cc tr"></i><i class="cc bl"></i><i class="cc br"></i><div class="logo1">FASE I CONCLUÍDA</div><div class="big">O PORTO É SEU</div>
     <div class="statRow"><div class="stats" id="winStats"></div><div class="rank" id="winRank">S</div></div><div class="press" style="display:none"></div><div class="menu"></div></div></div>
+  <div id="controls" class="screen hidden"><div class="card ctrlCard">
+    <div class="big">CONTROLES</div><div class="cardRule"></div>
+    <div class="cGrid">
+      <div class="cGroup"><div class="cHead">Movimento</div>
+        <div class="cRow"><span class="kc">A</span><span class="kc">D</span><em>mover</em></div>
+        <div class="cRow"><span class="kc">ESPAÇO</span><em>pular</em></div>
+        <div class="cRow"><span class="kc">ESPAÇO</span><small>no ar</small><em>pulo duplo</em></div>
+        <div class="cRow"><span class="kc">ESPAÇO</span><small>na parede</small><em>correr na parede</em></div>
+        <div class="cRow"><span class="kc wide">AUTO</span><em>agarrar e escalar bordas</em></div>
+        <div class="cRow"><span class="kc">S</span><em>esquiva acrobática</em></div>
+      </div>
+      <div class="cGroup"><div class="cHead">Combate</div>
+        <div class="cRow"><span class="kc">J</span><small>ou clique</small><em>atacar · combo de 3</em></div>
+        <div class="cRow"><span class="kc">K</span><small>ou botão direito</small><em>chute</em></div>
+        <div class="cRow"><span class="kc">Q</span><span class="kc">L</span><em>ataque especial</em></div>
+        <div class="cNote">Chute inimigos contra paredes e espinhos para dano extra.</div>
+      </div>
+      <div class="cGroup"><div class="cHead">Arco</div>
+        <div class="cRow"><span class="kc">R</span><em>trocar espada / arco</em></div>
+        <div class="cRow"><span class="kc wide">MOUSE</span><em>mirar</em></div>
+        <div class="cRow"><span class="kc">J</span><small>ou clique</small><em>segure para carregar · solte para atirar</em></div>
+        <div class="cNote">Alvos vermelhos liberam cordas, pontes e passagens.</div>
+      </div>
+      <div class="cGroup"><div class="cHead">Geral</div>
+        <div class="cRow"><span class="kc">E</span><em>interagir · comprar</em></div>
+        <div class="cRow"><span class="kc">B</span><em>build · escolher poderes</em></div>
+        <div class="cRow"><span class="kc">ESC</span><em>pausa</em></div>
+        <div class="cRow"><span class="kc">↑</span><span class="kc">↓</span><span class="kc wide">ENTER</span><em>navegar nos menus</em></div>
+      </div>
+    </div>
+    <div class="menu"></div>
+  </div></div>
+  <div id="mapScreen" class="screen hidden">
+    <div class="mapHead"><div class="tEyebrow">o reino de</div><div class="mapTitle">EREZAR</div></div>
+    <div id="mapFrame"><canvas id="mapCv"></canvas>
+      <div class="card mapCard"><div class="logo1" id="mapNum"></div><div class="mapName" id="mapName"></div><div class="cardRule"></div>
+        <div class="mapLbl">senhor da região</div><div class="mapBoss" id="mapBoss"></div><div class="mapDesc" id="mapDesc"></div>
+        <div class="mapBtns"><div class="mItem sel" id="mapPlay">JOGAR ESTA FASE</div><div class="mItem" id="mapBack">VOLTAR</div></div>
+        <div class="mHint">◀ ▶ fase · ENTER jogar · ESC voltar</div></div>
+    </div>
+  </div>
+  <div id="buildScreen" class="screen hidden">
+    <div class="bHead"><div class="tEyebrow">a centelha de ilyar</div><div class="bTitle">SUA BUILD</div><div class="bSub" id="bSub"></div></div>
+    <div class="bMain">
+      <div class="bLeft">
+        <div class="bLbl"><i></i><span>Espaços de poder</span><i></i></div>
+        <div class="bSlots" id="bSlots"></div>
+        <div class="bLbl"><i></i><span>Coleção <em id="bColN"></em></span><i></i></div>
+        <div class="bStash" id="bStash"></div>
+      </div>
+      <div class="bDetail" id="bDetail">
+        <canvas id="bIco" width="360" height="360"></canvas>
+        <div class="bdHead"><div class="rr" id="bRar"></div><div class="nm" id="bName"></div><div class="st" id="bState"></div></div>
+        <div class="bdBody"><div id="bDesc"></div><div class="bAct" id="bAct"></div><div class="bMsg" id="bMsg"></div></div>
+      </div>
+    </div>
+    <div class="bFoot"><span><span class="key">◀</span><span class="key">▶</span> navegar</span><span><span class="key">▲</span><span class="key">▼</span> espaços / coleção</span><span><span class="key">ENTER</span> equipar · remover · trocar</span><span><span class="key">B</span> ou <span class="key">ESC</span> fechar</span></div>
+  </div>
   <div id="fade"></div>
   <div id="loading">CARREGANDO…</div>
 </div>
