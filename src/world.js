@@ -458,7 +458,7 @@ function brazier(x, y, z, kind = 'fire', s = 1) {
   em.glow = glowSprite(x, y + 1.3 * s, z + 0.2, kind === 'green' ? '#40ff80' : kind === 'blue' ? '#4a8aff' : '#ff8a30', 4 * s, kind === 'off' ? 0 : 0.6);
   return em;
 }
-function pot(x, y, z = 0) {
+function pot(x, y, z = -0.9) {   // atrás da linha do jogador: ele passa na frente, não atravessa
   const pts = [[0, 0], [0.18, 0.02], [0.28, 0.16], [0.31, 0.36], [0.24, 0.58], [0.13, 0.68], [0.14, 0.8], [0.19, 0.84]].map(([a, b]) => new THREE.Vector2(a, b));
   const g = new THREE.Group(); g.position.set(x, y, z); world.add(g);
   const col = rpick(['#c8703e', '#b85a34', '#d4884a']);
