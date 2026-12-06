@@ -611,7 +611,7 @@ function buildShip(cx, cz) {
     part(g, GEO.box, MAT.hullDark, [x + 1.5, 10.0, 5.78], [0.7, 0.7, 0.08], [0, 0, Math.PI / 4]);
   }
   part(g, GEO.box, MAT.hullDark, [-1, 11.1, 5.6], [52, 0.35, 0.5]);
-  part(g, GEO.box, MAT.hullDark, [-1, 5.2, 5.75], [56, 0.6, 0.3]);
+  part(g, GEO.box, MAT.hullDark, [-1, 5.2, 5.86], [56, 0.6, 0.24]); // frente em 5,98: fora do casco (antes coincidia com a face e piscava)
   // mastros, vergas, cordas, velas rasgadas
   for (const [mx, mh] of [[-12, 30], [6, 34], [21, 26]]) {
     part(g, GEO.cyl6, MAT.hullDark, [mx, 9 + mh / 2, 0], [0.55, mh, 0.55]);
@@ -689,11 +689,54 @@ function harborWater() {
   // espuma ao pé das muralhas do cais e linha de umidade nas pedras
   for (const [a, b] of [[-14, 10], [68, 100]]) { foamStrip(a, b, 2.68, -1.9, 1.1); inst('wetline', GEO.box, MAT.inst, [(a + b) / 2, -1.72, 2.69], null, [b - a, 0.36, 0.04], '#3a2830', { cast: false }); for (let x = a + 0.3; x < b; x += rr(0.5, 1.4)) inst('algae', GEO.box, MAT.inst, [x, -1.52 - rr(0, 0.08), 2.7], [0, 0, rr(-0.1, 0.1)], [rr(0.3, 0.9), rr(0.06, 0.14), 0.04], rpick(['#3a4a2a', '#2e3e24', '#4a5a30']), { cast: false }); }
 }
+// margem distante: cais de pedra, luzes, barcos ao longe e névoa sobre a água
+function farShore1() {
+  const Z = -70.4;
+  inst('fshore', GEO.box, MAT.instFar, [45, -1.0, Z], null, [175, 1.9, 1.2], '#4e1820', { cast: false });
+  inst('fshoreCap', GEO.box, MAT.instFar, [45, -0.02, Z + 0.1], null, [175, 0.22, 1.5], '#7a2c2e', { cast: false });
+  for (let x = -40; x < 130; x += rr(2.2, 4.5)) inst('fshoreJ', GEO.box, MAT.instFar, [x, -1.0, Z + 0.62], null, [0.12, 1.7, 0.04], '#3a1018', { cast: false });
+  // escadarias e pilares do cais
+  for (let x = -30; x < 125; x += rr(14, 22)) { inst('fstair', GEO.box, MAT.instFar, [x, -0.9, Z + 1.0], null, [2.4, 1.8, 1.0], '#5a2026', { cast: false }); inst('fpil', GEO.box, MAT.instFar, [x + 1.6, 0.9, Z + 0.4], null, [0.5, 1.8, 0.5], '#5e2228', { cast: false }); inst('fpil', GEO.box, MAT.instFar, [x - 1.6, 0.9, Z + 0.4], null, [0.5, 1.8, 0.5], '#5e2228', { cast: false });
+    for (const dx of [-1.6, 1.6]) { inst('flamp', GEO.box, MAT.lit, [x + dx, 2.0, Z + 0.4], null, [0.32, 0.42, 0.32], null, { cast: false }); glowSprite(x + dx, 2.0, Z + 0.8, '#ffb060', 3.2, 0.5); glowSprite(x + dx, -1.7, Z + 2.5, '#ffb060', 2.2, 0.35); } }
+  // barcos ancorados ao longe: dhows com casco curvo, popa alta e vela latina
+  const hs = new THREE.Shape(); hs.moveTo(-3.2, 0.9); hs.quadraticCurveTo(-3.3, 1.9, -2.6, 2.1); hs.lineTo(-2.3, 1.2); hs.lineTo(2.2, 1.0); hs.quadraticCurveTo(3.2, 1.2, 3.8, 1.9); hs.lineTo(3.6, 1.0); hs.quadraticCurveTo(2.6, -0.1, 1.2, -0.25); hs.lineTo(-1.8, -0.25); hs.quadraticCurveTo(-3.0, 0, -3.2, 0.9);
+  const hullGeo = new THREE.ExtrudeGeometry(hs, { depth: 1.4, bevelEnabled: false, curveSegments: 10 }); hullGeo.translate(0, 0, -0.7);
+  const ss = new THREE.Shape(); ss.moveTo(-2.45, 1.8); ss.lineTo(2.8, 6.3); ss.quadraticCurveTo(2.6, 3.4, 1.7, 1.45); ss.quadraticCurveTo(-0.3, 1.2, -2.45, 1.8); const sailGeo = new THREE.ShapeGeometry(ss, 10); // vela latina cheia, presa na verga
+  const hullM = toonC('#46161e'), trimM = toonC('#7a3a2a'), sailM = toonC('#c8704e'); sailM.side = THREE.DoubleSide;
+  for (const [x, z, sc, fl] of [[-18, -63, 1, 1], [14, -65, 1.25, -1], [38, -61, 0.9, 1], [76, -64, 1.35, -1], [104, -62, 1.05, 1]]) {
+    const g = new THREE.Group(); g.position.set(x, -2.05, z); g.scale.set(sc * fl, sc, sc); world.add(g);
+    const h = new THREE.Mesh(hullGeo, hullM); g.add(h);
+    part(g, GEO.box, trimM, [0.1, 1.08, 0.72], [5.4, 0.14, 0.04]);
+    part(g, GEO.cyl6, hullM, [0.3, 3.6, 0], [0.07, 5.4, 0.07]);
+    part(g, GEO.box, toonC('#b0302a'), [0.55, 6.35, 0], [0.5, 0.26, 0.02]); // bandeirola
+    part(g, GEO.box, MAT.lit, [-2.7, 2.25, 0.1], [0.18, 0.24, 0.18]); glowSprite(x - 2.7 * sc * fl, -2.05 + 2.25 * sc, z + 0.6, '#ffb060', 1.6, 0.45);
+    bobbing(g, 0.05, 0.02, 0.6);
+    foamRing(x, z, -1.9, 3.2 * sc);
+  }
+  // névoa quente sobre a margem: funde água, cais e cidade
+  const tex = canvasTex(4, 128, (g, W, H) => { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(255,140,90,0)'); gr.addColorStop(0.55, 'rgba(255,130,80,.35)'); gr.addColorStop(0.85, 'rgba(255,150,100,.6)'); gr.addColorStop(1, 'rgba(255,150,100,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }, { repeat: false });
+  for (const [z, h, y, op] of [[-67.5, 7, 0.4, 0.9], [-58, 4, -0.6, 0.5]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(190, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: op, depthWrite: false, fog: false })); m.position.set(45, y, z); m.layers.set(LAYER_BG); world.add(m); }
+}
 function decorZone1() {
   buildCity(-60, 140, -120, -4, '#5a1a2a', 1, 6, 22);
   buildCity(-40, 120, -75, -3, '#6a2430', 2, 4, 14);
   buildShip(52, -24);
-  addWater(-14, 100, -1.9);
+  // água vai até a margem da cidade (antes terminava numa borda reta e os prédios pareciam flutuar)
+  addWater(-40, 97, -1.9, { sky: '#ff7a4a' }, 16, 87.5);
+  // quebra-mar de arenito: fecha o porto onde começa a muralha amarela (antes o mar terminava solto atrás dela)
+  { const z0 = -70.6, z1 = -3.2, cz = (z0 + z1) / 2, L = z1 - z0;
+    inst('brk', GEO.box, MAT.instFar, [97.2, 0.2, cz], null, [2.6, 4.4, L], '#b07a3a', { cast: false });
+    inst('brkCap', GEO.box, MAT.instFar, [97.2, 2.52, cz], null, [3.0, 0.3, L], '#d8a85a', { cast: false });
+    for (let z = z0 + 1; z < z1 - 1; z += 2.2) inst('brkMerlon', GEO.box, MAT.instFar, [96.3, 3.05, z], null, [0.8, 0.8, 1.1], '#c8944a', { cast: false });
+    for (let z = z0 + 0.5; z < z1; z += rr(1.6, 3.2)) inst('brkJ', GEO.box, MAT.instFar, [95.88, 0.2, z], null, [0.04, 4.0, 0.08], '#7a4a1e', { cast: false });
+    inst('brkWet', GEO.box, MAT.instFar, [95.88, -1.62, cz], null, [0.05, 0.6, L], '#5a3a1e', { cast: false });
+    for (let z = z0 + 6; z < z1 - 3; z += 12) { inst('brkLamp', GEO.box, MAT.lit, [96.0, 3.9, z], null, [0.3, 0.4, 0.3], null, { cast: false }); glowSprite(95.6, 3.9, z, '#ffb060', 2.6, 0.5); }
+    for (let z = z0 + 2; z < z1; z += 3.5) foamRing(95.7, z, -1.9, 1.4);
+    // farol na ponta do quebra-mar
+    inst('brkTower', GEO.cyl6, MAT.instFar, [97.2, 5.2, -66], null, [1.6, 9, 1.6], '#c8944a', { cast: false });
+    inst('brkTowerTop', GEO.cone, MAT.instFar, [97.2, 10.9, -66], null, [2.0, 2.4, 2.0], '#8a3a2a', { cast: false });
+    inst('brkTowerLit', GEO.box, MAT.lit, [97.2, 9.2, -65.2], null, [0.7, 0.9, 0.2], null, { cast: false }); glowSprite(97.2, 9.2, -64.6, '#ffc070', 7, 0.55); }
+  farShore1();
   // cais de fundo
   for (let x = -10; x < 96; x += 0.5) inst('bgdock', GEO.box, MAT.inst, [x, -0.6, -9], [0, 0, rr(-0.05, 0.05)], [0.45, 0.16, 3.4], rpick(['#6a2a22', '#7a3226', '#5a2420']), { cast: false });
   for (let x = -10; x < 96; x += 3) { inst('bgpost', GEO.cyl6, MAT.inst, [x, -1.25, -7.4], null, [0.16, 1.4, 0.16], '#3a1e16', { cast: false }); foamRing(x, -7.4, -1.9, 0.45); }
