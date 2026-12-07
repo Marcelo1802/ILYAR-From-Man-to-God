@@ -303,7 +303,7 @@ function decorL2B() {
   }
   part(world, GEO.box, MAT.towerTop, [203, 16.2, -2.6], [10.6, 0.9, 1.8]);
   const dome = new THREE.Mesh(GEO.sph, MAT.teal); dome.scale.set(4.5, 3.5, 2); dome.position.set(203, 16.6, -2.8); world.add(dome);
-  for (const sx of [196, 210]) { crescentStaff(sx, 8, -1.8, 5); banner(sx + (sx < 203 ? -0.9 : 0.9), 12.4, -1.9, 1.2, 3.4, MAT.clothP); }
+  for (const sx of [196, 210]) { crescentStaff(sx, 8, -1.8, 5); banner(sx + (sx < 203 ? -0.9 : 0.9), 12.4, -1.9, 1.2, 3.4, MAT.clothP, 1, true); }
   buildFountain(212.5, 8);
 }
 function buildFountain(x, y) {

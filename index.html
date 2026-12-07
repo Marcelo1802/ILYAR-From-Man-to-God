@@ -281,8 +281,8 @@ body.buildOpen #zoneName,body.buildOpen #prompt,body.buildOpen #interact,body.bu
   background:linear-gradient(180deg,#fff6de,#f2c870 48%,#a8601c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #2a0806) drop-shadow(0 0 26px rgba(255,150,60,.25))}
 .bSub{margin-top:6px;font-size:15px;letter-spacing:2px;color:#d8c4a0}.bSub b{color:#ffd27a}
 .bSub .cico,.lp .cico{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;background:radial-gradient(circle at 35% 35%,#fff3a8,#f0b838 55%,#a06a10);box-shadow:0 0 0 1.5px #3a2008}
-.bMain{position:relative;flex:1;display:flex;gap:4vw;align-items:center;justify-content:center;width:100%;padding:0 4vw 8vh}
-.bLeft{display:flex;flex-direction:column;align-items:center;gap:1.6vh;min-width:0}
+.bMain{position:relative;flex:1;display:flex;gap:2.6vw;align-items:center;justify-content:center;width:100%;padding:0 4vw 8vh}
+.bLeft{display:flex;flex-direction:column;align-items:center;gap:1.6vh;min-width:0;width:min(940px,60vw)}
 .bLbl{display:flex;align-items:center;gap:14px;width:100%;font-size:13px;letter-spacing:6px;text-transform:uppercase;color:#c99a5a}
 .bLbl i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(217,166,74,.7))}.bLbl i:last-child{background:linear-gradient(90deg,rgba(217,166,74,.7),transparent)}
 .bLbl em{font-style:normal;color:#ffd27a}
@@ -307,14 +307,33 @@ body.buildOpen #zoneName,body.buildOpen #prompt,body.buildOpen #interact,body.bu
 .sock.target:not(.sel)::after{border:2px dashed rgba(255,210,120,.6);animation:spin 6s linear infinite}
 @keyframes sockP{50%{box-shadow:0 0 34px rgba(255,210,120,.95),inset 0 0 18px rgba(255,210,120,.5)}}
 @keyframes spin{to{transform:rotate(360deg)}}
-.bStash{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;max-width:min(760px,58vw);min-height:96px;padding:8px}
-.bEmpty{max-width:460px;text-align:center;font-style:italic;color:rgba(230,210,180,.55);font-size:15px;line-height:1.5;padding:18px 0}
-.mini{--rc:#c9a25a;position:relative;width:clamp(64px,10.5vh,96px);aspect-ratio:1;border-radius:50%;cursor:pointer;transition:transform .15s;
+.bAltar{position:relative;padding:6px 26px 4px;margin-bottom:6px}
+.bAltar::before{content:'';position:absolute;left:0;right:0;top:50%;height:10px;transform:translateY(-70%);border-radius:5px;
+  background:linear-gradient(180deg,#f4d68a,#9a6420 45%,#5a3410);box-shadow:0 0 0 2px #1a0c10,0 6px 14px rgba(0,0,0,.6)}
+.bAltar::after{content:'';position:absolute;left:-10px;right:-10px;top:50%;height:2px;transform:translateY(9px);background:linear-gradient(90deg,transparent,rgba(255,210,120,.4),transparent)}
+.bSlots{position:relative;display:flex;gap:clamp(14px,2vw,30px);padding:14px 10px 30px}
+.codex{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,.8vw,12px);padding:10px 0 0;width:100%;align-self:stretch}
+.cxCol{--cc:#c9a25a;position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1vh,12px);padding:44px 4px 12px;border-radius:10px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--cc) 18%,rgba(20,10,16,.85)),rgba(12,6,12,.75));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc) 45%,transparent),0 8px 18px rgba(0,0,0,.45)}
+.cxCol.fut{filter:saturate(.35) brightness(.8)}.cxCol.seal{--cc:#6a6078;filter:brightness(.75)}
+.cxRow{display:flex;gap:clamp(5px,.6vw,9px);justify-content:center;padding:0 4px;width:100%}
+.cxRow .mini{width:auto;flex:1 1 0;min-width:0;max-width:58px}
+.cxCol .cxH{position:absolute;top:6px;left:0;right:0;text-align:center;line-height:1.1}
+.cxCol .cxN{font-size:14px;font-weight:900;letter-spacing:3px;color:#ffd27a;text-shadow:0 2px 0 #1a0408}
+.cxCol .cxR{font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;color:rgba(240,220,190,.62);padding:2px 4px 0;line-height:1.25;min-height:2.5em}
+.cxCol.cur{box-shadow:inset 0 0 0 1.5px #ffd27a,0 0 18px rgba(255,200,100,.25),0 8px 18px rgba(0,0,0,.45)}
+.mini{--rc:#c9a25a;position:relative;width:clamp(40px,6.2vh,60px);aspect-ratio:1;border-radius:50%;cursor:pointer;transition:transform .15s;
   background:radial-gradient(circle,#140a12 58%,#6a4a20 60%,#2a1a10 72%);box-shadow:0 0 0 2px #1a0c10,0 6px 12px rgba(0,0,0,.6)}
 .mini canvas{position:absolute;left:-10%;top:-10%;width:120%;height:120%}
-.mini.sel{transform:scale(1.12)}.mini.sel::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid #ffe7a0;box-shadow:0 0 20px var(--rc)}
-.mini.pend::before{content:'NOVO';position:absolute;left:50%;top:-14px;transform:translateX(-50%);font:bold 10px Arial;letter-spacing:2px;color:#1a0c10;background:#ffd27a;padding:1px 6px;border-radius:3px;z-index:2}
-.bDetail{--rc:#c9a25a;--rd:#2a1a10;position:relative;width:min(400px,32vw);flex:none;margin-top:60px;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
+.mini.lockd{background:radial-gradient(circle,#0c070c 58%,#2a2028 60%,#141016 72%);cursor:default}
+.mini.lockd canvas{opacity:.9}
+.mini.eq::before{content:attr(data-s);position:absolute;right:-6px;bottom:-4px;z-index:2;min-width:17px;height:17px;padding:0 3px;border-radius:9px;font:bold 10px Georgia,serif;line-height:17px;text-align:center;color:#1a0c10;
+  background:linear-gradient(180deg,#fff0b8,#d8a040);box-shadow:0 0 0 2px #1a0c10}
+.mini.sel{transform:scale(1.14)}.mini.sel::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid #ffe7a0;box-shadow:0 0 20px var(--rc)}
+.mini.lockd.sel::after{border-color:rgba(200,190,210,.7);box-shadow:0 0 14px rgba(160,150,190,.5)}
+.mini.pend::before{content:'NOVO';position:absolute;left:50%;top:-14px;right:auto;bottom:auto;transform:translateX(-50%);font:bold 10px Arial;letter-spacing:2px;color:#1a0c10;background:#ffd27a;padding:1px 6px;border-radius:3px;z-index:2;height:auto;line-height:normal}
+.mini.new:not(.eq)::before{content:'';position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#ffd27a;box-shadow:0 0 8px #ffd27a,0 0 0 2px #1a0c10;z-index:2}
+.bDetail{--rc:#c9a25a;--rd:#2a1a10;position:relative;width:min(360px,27vw);flex:none;margin-top:60px;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
 #bIco{position:absolute;left:50%;top:-118px;width:200px;height:200px;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
 .bdHead{position:relative;padding:90px 22px 14px;text-align:center;border:2px solid #e8c860;border-bottom:0;border-radius:8px 8px 0 0;overflow:hidden;
   background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 55%,var(--rd)),var(--rd))}
@@ -329,7 +348,7 @@ body.buildOpen #zoneName,body.buildOpen #prompt,body.buildOpen #interact,body.bu
   background:linear-gradient(90deg,transparent,rgba(170,24,30,.85) 15%,rgba(170,24,30,.85) 85%,transparent);text-shadow:0 2px 0 #1a0408}
 .bAct.off{opacity:.4;cursor:default}
 .bMsg{margin-top:8px;text-align:center;font-size:13px;color:#9fe0a0;opacity:0;transition:opacity .2s;min-height:16px}.bMsg.on{opacity:1}.bMsg.bad{color:#ff8a7a}
-.bDetail.blank #bIco{display:none}.bDetail.blank .bdHead{padding-top:26px}
+.bDetail.blank #bIco{display:none}.bDetail.unk .bdHead{background:linear-gradient(180deg,#3a3040,#16101c)}.bDetail.unk .bdHead .rr{background:#9a90a8}.bDetail.blank .bdHead{padding-top:26px}
 .bFoot{position:absolute;bottom:2.4vh;left:0;right:0;display:flex;justify-content:center;gap:28px;font-size:13px;letter-spacing:1px;color:rgba(230,210,180,.6)}
 .bFoot .key{font-size:11px;margin:0 2px}
 @media (max-height:760px){.bdBody{min-height:130px}#bDesc{font-size:14.5px}.bdHead .nm{font-size:23px}#bIco{width:160px;height:160px;top:-92px}.bdHead{padding-top:72px}}
@@ -425,9 +444,9 @@ body.buildOpen #zoneName,body.buildOpen #prompt,body.buildOpen #interact,body.bu
     <div class="bMain">
       <div class="bLeft">
         <div class="bLbl"><i></i><span>Espaços de poder</span><i></i></div>
-        <div class="bSlots" id="bSlots"></div>
-        <div class="bLbl"><i></i><span>Coleção <em id="bColN"></em></span><i></i></div>
-        <div class="bStash" id="bStash"></div>
+        <div class="bAltar"><div class="bSlots" id="bSlots"></div></div>
+        <div class="bLbl"><i></i><span>Medalhões de Erezar <em id="bColN"></em></span><i></i></div>
+        <div class="codex" id="bCodex"></div>
       </div>
       <div class="bDetail" id="bDetail">
         <canvas id="bIco" width="360" height="360"></canvas>
@@ -435,7 +454,7 @@ body.buildOpen #zoneName,body.buildOpen #prompt,body.buildOpen #interact,body.bu
         <div class="bdBody"><div id="bDesc"></div><div class="bAct" id="bAct"></div><div class="bMsg" id="bMsg"></div></div>
       </div>
     </div>
-    <div class="bFoot"><span><span class="key">◀</span><span class="key">▶</span> navegar</span><span><span class="key">▲</span><span class="key">▼</span> espaços / coleção</span><span><span class="key">ENTER</span> equipar · remover · trocar</span><span><span class="key">B</span> ou <span class="key">ESC</span> fechar</span></div>
+    <div class="bFoot"><span><span class="key">◀</span><span class="key">▶</span><span class="key">▲</span><span class="key">▼</span> navegar</span><span><span class="key">ENTER</span> equipar · remover · trocar</span><span><span class="key">B</span> ou <span class="key">ESC</span> fechar</span></div>
   </div>
   <div id="fade"></div>
   <div id="loading">CARREGANDO…</div>
@@ -941,7 +960,7 @@ function clearPressed() { for (const k in Pressed) delete Pressed[k]; }
 //  MUNDO: zonas, céu, água, colisão, construção da fase e cenário
 // =====================================================================
 const solids = [], hazards = [], triggers = [], breakables = [], emitters = [], gates = [], animated = [], checkpoints = [], crumbles = [], staticCoins = [];
-const world = new THREE.Group(); scene.add(world);
+let world = new THREE.Group(); scene.add(world);
 
 const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1.3); scene.add(hemi);
 const sunL = new THREE.DirectionalLight(0xffffff, 2.2);
@@ -954,10 +973,10 @@ scene.fog = new THREE.Fog(0x000000, 30, 160);
 // ---------------------------------------------------------------- paletas por zona
 const ZONES = [
   { x: -999, a: 'Capítulo I', name: 'Porto em Chamas', skyTop: '#2a0818', skyMid: '#a02a2a', skyHor: '#ffa050', c1: '#4a0e1c', c2: '#b83a2c', sun: '#ffe6a0', sunAmt: 1, sunX: 0.6, sunY: 0.32, fog: '#b04838', fogN: 40, fogF: 190, hs: '#ffb898', hg: '#3a1838', hi: 1.25, dl: '#ffd4a8', di: 2.5, ink: '#160610', amb: 0 },
-  { x: 98, a: 'Capítulo II', name: 'Muralhas de Arenito', skyTop: '#3a1a10', skyMid: '#b86a32', skyHor: '#ffd08a', c1: '#7a3418', c2: '#e0904a', sun: '#fff0c0', sunAmt: 0, sunX: 0.4, sunY: 0.6, fog: '#c88a50', fogN: 30, fogF: 160, hs: '#ffe4b8', hg: '#5a2a30', hi: 1.35, dl: '#fff0d0', di: 2.2, ink: '#1a0a08', amb: 1 },
-  { x: 198, a: 'Refúgio', name: 'Bazar do Crepúsculo', skyTop: '#1a2410', skyMid: '#7a8a28', skyHor: '#f0e080', c1: '#2a3a12', c2: '#9aa838', sun: '#fffad0', sunAmt: 0.8, sunX: 0.72, sunY: 0.44, fog: '#8a9a48', fogN: 30, fogF: 160, hs: '#f4f4b0', hg: '#2a3a28', hi: 1.3, dl: '#fff8c8', di: 2.0, ink: '#0e1206', amb: 2 },
-  { x: 236, a: 'Capítulo III', name: 'Cisterna Sombria', skyTop: '#06061a', skyMid: '#24246a', skyHor: '#6a68c0', c1: '#14143a', c2: '#3c3c8a', sun: '#c0d0ff', sunAmt: 0, sunX: 0.5, sunY: 0.6, fog: '#34327a', fogN: 26, fogF: 130, hs: '#a4a8ff', hg: '#1a0c30', hi: 1.45, dl: '#c8d0ff', di: 1.7, ink: '#06041a', amb: 3 },
-  { x: 326, a: 'Capítulo IV', name: 'Pátio do General', skyTop: '#160208', skyMid: '#8a1018', skyHor: '#e03a2a', c1: '#3a0410', c2: '#a8182a', sun: '#ffd0b0', sunAmt: 0.45, sunX: 0.28, sunY: 0.58, fog: '#6a2050', fogN: 34, fogF: 170, hs: '#ffb8c8', hg: '#2a0830', hi: 1.3, dl: '#ffd6c8', di: 2.1, ink: '#14020a', amb: 0 },
+  { x: 206, a: 'Capítulo II', name: 'Muralhas de Arenito', skyTop: '#3a1a10', skyMid: '#b86a32', skyHor: '#ffd08a', c1: '#7a3418', c2: '#e0904a', sun: '#fff0c0', sunAmt: 0, sunX: 0.4, sunY: 0.6, fog: '#c88a50', fogN: 30, fogF: 160, hs: '#ffe4b8', hg: '#5a2a30', hi: 1.35, dl: '#fff0d0', di: 2.2, ink: '#1a0a08', amb: 1 },
+  { x: 407, a: 'Refúgio', name: 'Bazar do Crepúsculo', skyTop: '#1a2410', skyMid: '#7a8a28', skyHor: '#f0e080', c1: '#2a3a12', c2: '#9aa838', sun: '#fffad0', sunAmt: 0.8, sunX: 0.72, sunY: 0.44, fog: '#8a9a48', fogN: 30, fogF: 160, hs: '#f4f4b0', hg: '#2a3a28', hi: 1.3, dl: '#fff8c8', di: 2.0, ink: '#0e1206', amb: 2 },
+  { x: 482, a: 'Capítulo III', name: 'Cisterna Sombria', skyTop: '#06061a', skyMid: '#24246a', skyHor: '#6a68c0', c1: '#14143a', c2: '#3c3c8a', sun: '#c0d0ff', sunAmt: 0, sunX: 0.5, sunY: 0.6, fog: '#34327a', fogN: 26, fogF: 130, hs: '#a4a8ff', hg: '#1a0c30', hi: 1.45, dl: '#c8d0ff', di: 1.7, ink: '#06041a', amb: 3 },
+  { x: 660, a: 'Capítulo IV', name: 'Pátio do General', skyTop: '#160208', skyMid: '#8a1018', skyHor: '#e03a2a', c1: '#3a0410', c2: '#a8182a', sun: '#ffd0b0', sunAmt: 0.45, sunX: 0.28, sunY: 0.58, fog: '#6a2050', fogN: 34, fogF: 170, hs: '#ffb8c8', hg: '#2a0830', hi: 1.3, dl: '#ffd6c8', di: 2.1, ink: '#14020a', amb: 0 },
 ];
 const ZKC = ['skyTop', 'skyMid', 'skyHor', 'c1', 'c2', 'sun', 'fog', 'hs', 'hg', 'dl', 'ink'];
 const ZKN = ['sunAmt', 'sunX', 'sunY', 'fogN', 'fogF', 'hi', 'di'];
@@ -1135,7 +1154,7 @@ function trimCaps() {
     if (!a.trimL && !a.trimR) continue;
     const eL = a.trimL ? 0 : 0.15, eR = a.trimR ? 0 : 0.15, w = a.x1 - a.x0 + eL + eR;
     a.cap.geometry.dispose(); a.cap.geometry = boxGeoUV(w, 0.34, a.capD + 0.35, 2.2);
-    a.cap.position.x = (a.x0 - eL + a.x1 + eR) / 2; a.cap.position.y = a.y1 - 0.17;
+    a.cap.position.x = (a.x0 - eL + a.x1 + eR) / 2 - (a.cap.parent ? a.cap.parent.position.x : 0); a.cap.position.y = a.y1 - 0.17;
   }
 }
 function hasGround(x, y) {
@@ -1205,6 +1224,44 @@ function initMaterials() {
 
 // ---------------------------------------------------------------- sólidos
 const BOXSTY = { quay: 1, sand: 1, sandC: 1, bazar: 1, dark: 1, purple: 1 };
+// plataformas de madeira: depois que a fase inteira foi montada, cada uma ganha estacas finas até o chão logo abaixo
+let LEDGE_Q = [];
+function finalizeLedges() {
+  for (const L of LEDGE_Q) {
+    const { x0, x1, y1 } = L, cx = (x0 + x1) / 2;
+    for (const bx of [x0 + 0.55, x1 - 0.55]) {
+      let fy = -40; for (const q of solids) if (q !== L && q.active !== false && !q.temp && q.style !== 'none' && q.x0 <= bx && q.x1 >= bx && q.y1 <= y1 - 0.5) fy = Math.max(fy, q.y1);
+      if (fy < y1 - 40) fy = y1 - 40;
+      const top = y1 - 0.3, inw = bx < cx ? 1 : -1;
+      for (const bz of [-1.35]) {
+        beam(world, [bx, top, bz], [bx, fy, bz], 0.08, MAT.woodDark);                                   // estaca fina
+        beam(world, [bx, top - Math.min(1.4, (top - fy) * 0.5), bz], [bx + inw * 0.9, top, bz], 0.05, MAT.woodDark);   // mão-francesa
+        if (fy > -40) { const f = part(world, GEO.box, MAT.woodDark, [bx, fy + 0.08, bz], [0.32, 0.16, 0.32]); f.castShadow = false; }
+      }
+      beam(world, [bx, top, -1.35], [bx, top, 0.6], 0.06, MAT.woodDark);   // travessa sob as tábuas
+    }
+  }
+  LEDGE_Q = [];
+}
+// constrói um trecho deslocado em x: tudo que for adicionado ao "world" vai para um grupo com offset,
+// e as listas de jogo (sólidos, perigos, potes, moedas...) recebem o mesmo deslocamento
+function withOffset(dx, fn, dz = 0) {
+  flushInstances(world);
+  const real = world, g = new THREE.Group(); g.position.set(dx, 0, dz); real.add(g); world = g;
+  const L = [solids, hazards, breakables, emitters, gates, checkpoints, staticCoins, triggers, BANNER_Q].map((a) => a.length);
+  let out; try { out = fn(); } finally { flushInstances(g); world = real; }
+  const sh = (a, n, f) => { for (let i = n; i < a.length; i++) f(a[i]); };
+  sh(solids, L[0], (q) => { q.x0 += dx; q.x1 += dx; });
+  sh(hazards, L[1], (h) => { h.x0 += dx; h.x1 += dx; if (h.cx !== undefined) h.cx += dx; });
+  sh(breakables, L[2], (b) => { b.x += dx; });
+  sh(emitters, L[3], (e) => { e.x += dx; if (e.z !== undefined) e.z += dz; });
+  sh(gates, L[4], (q) => { q.x += dx; });
+  sh(checkpoints, L[5], (c) => { c.x += dx; });
+  sh(staticCoins, L[6], (c) => { c.x += dx; });
+  sh(triggers, L[7], (t) => { if (t.x0 !== undefined) { t.x0 += dx; t.x1 += dx; } if (t.x !== undefined) t.x += dx; });
+  sh(BANNER_Q, L[8], (b) => { b.x += dx; });
+  return out;
+}
 function addSolid(x0, y0, x1, y1, style, opt = {}) {
   const s = { x0, y0, x1, y1, oneway: !!opt.oneway, active: true, style, mesh: null };
   solids.push(s);
@@ -1230,7 +1287,7 @@ function addSolid(x0, y0, x1, y1, style, opt = {}) {
       // sem parede atrás: estacas descendo até o chão, com travessas em X
       for (const bx of [x0 + 0.45, x1 - 0.45]) for (const bz of [-1.3, 0.5]) beam(world, [bx, y1 - 0.25, bz], [bx + (bx < cx ? -0.15 : 0.15), opt.posts, bz], 0.13, MAT.woodDark);
       for (const bz of [-1.3, 0.5]) { beam(world, [x0 + 0.45, y1 - 0.4, bz], [x1 - 0.45, Math.max(opt.posts, y1 - 2.6), bz], 0.07, MAT.woodDark); beam(world, [x1 - 0.45, y1 - 0.4, bz], [x0 + 0.45, Math.max(opt.posts, y1 - 2.6), bz], 0.07, MAT.woodDark); }
-    } else for (const bx of [x0 + 0.6, x1 - 0.6]) { beam(world, [bx, y1 - 0.25, -1.5], [bx, y1 - 1.6, -3], 0.12, MAT.woodDark); beam(world, [bx, y1 - 0.25, 0.7], [bx, y1 - 0.25, -3], 0.1, MAT.woodDark); }
+    } else LEDGE_Q.push(s);   // suportes até o chão são montados no fim da fase (finalizeLedges)
   } else if (style === 'block' || style === 'crumble') {
     const g = new THREE.Group(); g.position.set(cx, cy, 0); world.add(g); s.mesh = g;
     const m = new THREE.Mesh(boxGeoUV(w, h - 0.3, 3.6, 2), style === 'crumble' ? MAT.sandC : MAT.sand); m.position.y = -0.15; m.castShadow = m.receiveShadow = true; g.add(m);
@@ -1266,13 +1323,15 @@ function buildPlanks(s, bridge) {
   }
   if (!bridge) {
     for (const z of [-2.0, 2.0]) inst('stringer', GEO.box, MAT.inst, [(x0 + x1) / 2, y1 - 0.32, z], null, [x1 - x0, 0.28, 0.3], '#3a1e16');
-    for (let x = x0 + 0.4; x < x1; x += 3.2) for (const z of [-2.1, 2.1]) {
+    const nP = Math.max(1, Math.ceil((x1 - x0 - 0.8) / 3.2)), postXs = []; for (let i = 0; i <= nP; i++) postXs.push(x0 + 0.4 + i * (x1 - x0 - 0.8) / nP);   // estacas nas duas pontas, sempre
+    for (const x of postXs) for (const z of [-2.1, 2.1]) {
       const pl = y1 + 2.05; inst('post', GEO.cyl6, MAT.inst, [x, y1 - pl / 2, z], [rr(-0.03, 0.03), 0, rr(-0.03, 0.03)], [0.17, pl, 0.17], '#4a2a1e');
       inst('postWet', GEO.cyl6, MAT.inst, [x, -1.62, z], null, [0.185, 0.5, 0.185], '#24301e');
       if (z > 0) foamRing(x, z, -1.9, 0.55);
       inst('postTie', GEO.tie, MAT.inst, [x, y1 - 0.6, z], [Math.PI / 2, 0, 0], [0.22, 0.22, 0.22], '#caa472');
     }
-    for (let x = x0 + 0.4; x + 3.2 < x1; x += 3.2) inst('brace', GEO.box, MAT.inst, [x + 1.6, y1 - 1.0, 2.15], [0, 0, 0.36], [3.35, 0.16, 0.14], '#3a1e16');
+    for (let i = 0; i < postXs.length - 1; i++) { const x = postXs[i], gap = postXs[i + 1] - x; inst('brace', GEO.box, MAT.inst, [x + gap / 2, y1 - 1.0, 2.15], [0, 0, 0.36], [gap + 0.15, 0.16, 0.14], '#3a1e16'); }
+    if (0) inst('brace', GEO.box, MAT.inst, [x + 1.6, y1 - 1.0, 2.15], [0, 0, 0.36], [3.35, 0.16, 0.14], '#3a1e16');
   } else {
     const n = Math.ceil((x1 - x0) / 0.8);
     for (const z of [-1.35, 1.35]) {
@@ -1366,14 +1425,35 @@ function barrel(x, y, z, s = 1) {
   for (const by of [0.25, 0.95]) inst('barrelBand', GEO.cyl, MAT.inst, [x, y + by * s, z], null, [0.47 * s, 0.1 * s, 0.47 * s], '#2a2028');
 }
 function pole(x, y, z, h, mat = MAT.woodDark, r = 0.1) { const p = part(world, GEO.cyl6, mat, [x, y + h / 2, z], [r, h, r]); return p; }
-function banner(x, y, z, w, h, mat, sway = 1) {
-  const g = new THREE.Group(); g.position.set(x, y, z); world.add(g);
+// estandartes: no fim da fase cada um que não está preso a um mastro ganha cordas até o teto logo acima
+// ou, sem teto, um mastro que nasce do chão (nenhum fica flutuando)
+let BANNER_Q = [];
+function finalizeBanners() {
+  for (const B of BANNER_Q) {
+    const { x, y, w, g } = B; let z = B.z;
+    let ceil = Infinity; for (const q of solids) if (q.active !== false && !q.temp && q.x0 <= x && q.x1 >= x && q.y0 >= y + 0.1) ceil = Math.min(ceil, q.y0);
+    if (ceil - y < 14) { for (const sx of [-w / 2 - 0.1, w / 2 + 0.1]) beam(world, [x + sx, y, z], [x + sx * 0.6, ceil, z - 0.05], 0.025, MAT.rope); part(world, GEO.box, MAT.iron, [x, ceil - 0.08, z], [w * 0.7, 0.16, 0.2]); continue; }
+    let fy = -40; for (const q of solids) if (q.active !== false && !q.temp && !q.oneway && q.style !== 'ledge' && q.style !== 'none' && q.x0 <= x && q.x1 >= x && q.y1 <= y) fy = Math.max(fy, q.y1);   // só o piso de verdade (plataformas de madeira são rasas)
+    if (fy < y - 40) fy = y - 40;
+    // o pé do mastro precisa ficar em cima do piso (que vai até z -2.5): estandartes mais ao fundo vêm para a frente
+    if (z - 0.3 < -2.4) { z = -2.1; g.position.z = z; }
+    const pz = z - 0.3;   // mastro atrás do pano
+    beam(world, [x, fy, pz], [x, y + 0.45, pz], 0.075, MAT.woodDark); beam(world, [x, y, pz], [x, y, z - 0.02], 0.05, MAT.woodDark);
+    part(world, GEO.cone, MAT.gold, [x, y + 0.62, pz], [0.12, 0.34, 0.12]);
+    if (fy > -40) { part(world, GEO.box, MAT.woodDark, [x, fy + 0.15, pz], [0.5, 0.3, 0.5]); for (const a of [0.5, 2.6, 4.7]) beam(world, [x, fy + 1.1, pz], [x + Math.cos(a) * 0.55, fy + 0.02, pz + Math.sin(a) * 0.25], 0.04, MAT.woodDark); }
+  }
+  BANNER_Q = [];
+}
+function banner(x, y, z, w, h, mat, sway = 1, held = false) {
+  // preso a um mastro no mesmo ponto: o pano fica um pouco à frente dele (nunca atravessa)
+  const g = new THREE.Group(); g.position.set(x, y, held ? z + 0.25 : z); world.add(g);
+  if (!held) BANNER_Q.push({ x, y, z, w, g });
   beam(g, [-w / 2 - 0.2, 0, 0], [w / 2 + 0.2, 0, 0], 0.07, MAT.woodDark);
   const geo = new THREE.PlaneGeometry(w, h, 4, 6); geo.translate(0, -h / 2, 0);
   const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { if (p.getY(i) < -h + 0.01) { const xx = p.getX(i); p.setY(i, -h + (Math.abs(Math.sin(xx * 9)) * 0.35)); } }
   const m = new THREE.Mesh(geo, mat); m.castShadow = true; g.add(m);
   const ph = R() * 6;
-  animated.push((t) => { m.rotation.x = Math.sin(t * 1.3 + ph) * 0.08 * sway; m.rotation.y = Math.sin(t * 0.9 + ph) * 0.06 * sway; });
+  animated.push((t) => { m.rotation.x = -(Math.sin(t * 1.3 + ph) * 0.5 + 0.5) * 0.08 * sway; m.rotation.y = Math.sin(t * 0.9 + ph) * 0.04 * sway; });   // o pano só balança para a frente: nunca entra no mastro atrás
   return g;
 }
 function crescentStaff(x, y, z, h = 4.5) {
@@ -1438,14 +1518,14 @@ function statueFigure(x, y, z, s, pose, mat) {
     // escudo e lança posicionados no mundo (a orientação da mão deixava o escudo deitado como um chapéu)
     world.updateMatrixWorld(true); const v = new THREE.Vector3();
     if (pose.shield) {
-      rig.handL.getWorldPosition(v); const dir = Math.sign(-(pose.ry || 0)) || 1;
+      rig.handL.getWorldPosition(v); world.worldToLocal(v); const dir = Math.sign(-(pose.ry || 0)) || 1;
       const sh = new THREE.Group(); sh.position.set(v.x - dir * 0.12, v.y - 0.05, v.z + 0.22); world.add(sh);
       sh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-dir * 0.55, 0, 0.83).normalize());
       part(sh, GEO.cyl, mat, [0, 0, 0], [0.48 * s / 1.7, 0.07, 0.48 * s / 1.7]); part(sh, GEO.tie, mat, [0, 0.04, 0], [0.42 * s / 1.7, 0.42 * s / 1.7, 0.42 * s / 1.7], [Math.PI / 2, 0, 0]);
       part(sh, GEO.sph, mat, [0, 0.06, 0], [0.11, 0.07, 0.11]);
     }
     if (pose.spear) {
-      rig.handR.getWorldPosition(v);
+      rig.handR.getWorldPosition(v); world.worldToLocal(v);   // coordenadas locais do grupo (fases montadas com deslocamento)
       beam(world, [v.x + 0.05, y + 0.05, v.z + 0.05], [v.x - 0.05, v.y + 2.2 * s / 1.7, v.z + 0.05], 0.045, mat);
       part(world, GEO.cone, mat, [v.x - 0.055, v.y + 2.2 * s / 1.7 + 0.22, v.z + 0.05], [0.1, 0.45, 0.06]);
     }
@@ -1504,7 +1584,7 @@ function equestrianStatue(x, y, z, M) {
   // cavaleiro: sentado, olhando à frente, orbe erguido
   const rider = statueFigure(x + 0.05, y + 3.0, z, 1.75, { ry: -Math.PI / 2 + 0.2, p: { hipL: [-1.25, 0, 0.55], hipR: [-1.25, 0, -0.55], knL: 1.3, knR: 1.3, shR: [-0.3, 0, -0.2], elR: -0.4, shL: [-0.75, 0, 0.35], elL: -1.05, spine: [-0.05, 0, 0] }, hat: true }, M);
   world.updateMatrixWorld(true);
-  const hp = new THREE.Vector3(); rider.hips.getWorldPosition(hp); rider.root.position.y += (y + Y + 3.28) - hp.y; rider.root.position.x += (x + 0.08) - hp.x;
+  const hp = new THREE.Vector3(); rider.hips.getWorldPosition(hp); world.worldToLocal(hp); rider.root.position.y += (y + Y + 3.28) - hp.y; rider.root.position.x += (x + 0.08) - hp.x;
   part(rider.spine, GEO.cone, M, [0, 0.12, -0.17], [0.34, 0.8, 0.12], [-0.22, 0, 0]); // manto
   world.updateMatrixWorld(true);
   const hl = new THREE.Vector3(); rider.handL.getWorldPosition(hl); hg.worldToLocal(hl);
@@ -1630,18 +1710,18 @@ function harborWater() {
 // margem distante: cais de pedra, luzes, barcos ao longe e névoa sobre a água
 function farShore1() {
   const Z = -70.4;
-  inst('fshore', GEO.box, MAT.instFar, [45, -1.0, Z], null, [175, 1.9, 1.2], '#4e1820', { cast: false });
-  inst('fshoreCap', GEO.box, MAT.instFar, [45, -0.02, Z + 0.1], null, [175, 0.22, 1.5], '#7a2c2e', { cast: false });
-  for (let x = -40; x < 130; x += rr(2.2, 4.5)) inst('fshoreJ', GEO.box, MAT.instFar, [x, -1.0, Z + 0.62], null, [0.12, 1.7, 0.04], '#3a1018', { cast: false });
+  inst('fshore', GEO.box, MAT.instFar, [99, -1.0, Z], null, [283, 1.9, 1.2], '#4e1820', { cast: false });
+  inst('fshoreCap', GEO.box, MAT.instFar, [99, -0.02, Z + 0.1], null, [283, 0.22, 1.5], '#7a2c2e', { cast: false });
+  for (let x = -40; x < 238; x += rr(2.2, 4.5)) inst('fshoreJ', GEO.box, MAT.instFar, [x, -1.0, Z + 0.62], null, [0.12, 1.7, 0.04], '#3a1018', { cast: false });
   // escadarias e pilares do cais
-  for (let x = -30; x < 125; x += rr(14, 22)) { inst('fstair', GEO.box, MAT.instFar, [x, -0.9, Z + 1.0], null, [2.4, 1.8, 1.0], '#5a2026', { cast: false }); inst('fpil', GEO.box, MAT.instFar, [x + 1.6, 0.9, Z + 0.4], null, [0.5, 1.8, 0.5], '#5e2228', { cast: false }); inst('fpil', GEO.box, MAT.instFar, [x - 1.6, 0.9, Z + 0.4], null, [0.5, 1.8, 0.5], '#5e2228', { cast: false });
+  for (let x = -30; x < 232; x += rr(14, 22)) { inst('fstair', GEO.box, MAT.instFar, [x, -0.9, Z + 1.0], null, [2.4, 1.8, 1.0], '#5a2026', { cast: false }); inst('fpil', GEO.box, MAT.instFar, [x + 1.6, 0.9, Z + 0.4], null, [0.5, 1.8, 0.5], '#5e2228', { cast: false }); inst('fpil', GEO.box, MAT.instFar, [x - 1.6, 0.9, Z + 0.4], null, [0.5, 1.8, 0.5], '#5e2228', { cast: false });
     for (const dx of [-1.6, 1.6]) { inst('flamp', GEO.box, MAT.lit, [x + dx, 2.0, Z + 0.4], null, [0.32, 0.42, 0.32], null, { cast: false }); glowSprite(x + dx, 2.0, Z + 0.8, '#ffb060', 3.2, 0.5); glowSprite(x + dx, -1.7, Z + 2.5, '#ffb060', 2.2, 0.35); } }
   // barcos ancorados ao longe: dhows com casco curvo, popa alta e vela latina
   const hs = new THREE.Shape(); hs.moveTo(-3.2, 0.9); hs.quadraticCurveTo(-3.3, 1.9, -2.6, 2.1); hs.lineTo(-2.3, 1.2); hs.lineTo(2.2, 1.0); hs.quadraticCurveTo(3.2, 1.2, 3.8, 1.9); hs.lineTo(3.6, 1.0); hs.quadraticCurveTo(2.6, -0.1, 1.2, -0.25); hs.lineTo(-1.8, -0.25); hs.quadraticCurveTo(-3.0, 0, -3.2, 0.9);
   const hullGeo = new THREE.ExtrudeGeometry(hs, { depth: 1.4, bevelEnabled: false, curveSegments: 10 }); hullGeo.translate(0, 0, -0.7);
   const ss = new THREE.Shape(); ss.moveTo(-2.45, 1.8); ss.lineTo(2.8, 6.3); ss.quadraticCurveTo(2.6, 3.4, 1.7, 1.45); ss.quadraticCurveTo(-0.3, 1.2, -2.45, 1.8); const sailGeo = new THREE.ShapeGeometry(ss, 10); // vela latina cheia, presa na verga
   const hullM = toonC('#46161e'), trimM = toonC('#7a3a2a'), sailM = toonC('#c8704e'); sailM.side = THREE.DoubleSide;
-  for (const [x, z, sc, fl] of [[-18, -63, 1, 1], [14, -65, 1.25, -1], [38, -61, 0.9, 1], [76, -64, 1.35, -1], [104, -62, 1.05, 1]]) {
+  for (const [x, z, sc, fl] of [[-18, -63, 1, 1], [14, -65, 1.25, -1], [38, -61, 0.9, 1], [76, -64, 1.35, -1], [104, -62, 1.05, 1], [132, -64, 1.2, -1], [158, -61, 0.95, 1], [186, -65, 1.3, -1]]) {
     const g = new THREE.Group(); g.position.set(x, -2.05, z); g.scale.set(sc * fl, sc, sc); world.add(g);
     const h = new THREE.Mesh(hullGeo, hullM); g.add(h);
     part(g, GEO.box, trimM, [0.1, 1.08, 0.72], [5.4, 0.14, 0.04]);
@@ -1653,27 +1733,27 @@ function farShore1() {
   }
   // névoa quente sobre a margem: funde água, cais e cidade
   const tex = canvasTex(4, 128, (g, W, H) => { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(255,140,90,0)'); gr.addColorStop(0.55, 'rgba(255,130,80,.35)'); gr.addColorStop(0.85, 'rgba(255,150,100,.6)'); gr.addColorStop(1, 'rgba(255,150,100,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }, { repeat: false });
-  for (const [z, h, y, op] of [[-67.5, 7, 0.4, 0.9], [-58, 4, -0.6, 0.5]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(190, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: op, depthWrite: false, fog: false })); m.position.set(45, y, z); m.layers.set(LAYER_BG); world.add(m); }
+  for (const [z, h, y, op] of [[-67.5, 7, 0.4, 0.9], [-58, 4, -0.6, 0.5]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(300, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: op, depthWrite: false, fog: false })); m.position.set(99, y, z); m.layers.set(LAYER_BG); world.add(m); }
 }
 function decorZone1() {
   buildCity(-60, 140, -120, -4, '#5a1a2a', 1, 6, 22);
   buildCity(-40, 120, -75, -3, '#6a2430', 2, 4, 14);
   buildShip(52, -24);
   // água vai até a margem da cidade (antes terminava numa borda reta e os prédios pareciam flutuar)
-  addWater(-40, 97, -1.9, { sky: '#ff7a4a' }, 16, 87.5);
+  addWater(-40, 205, -1.9, { sky: '#ff7a4a' }, 16, 87.5);
   // quebra-mar de arenito: fecha o porto onde começa a muralha amarela (antes o mar terminava solto atrás dela)
   { const z0 = -70.6, z1 = -3.2, cz = (z0 + z1) / 2, L = z1 - z0;
-    inst('brk', GEO.box, MAT.instFar, [97.2, 0.2, cz], null, [2.6, 4.4, L], '#b07a3a', { cast: false });
-    inst('brkCap', GEO.box, MAT.instFar, [97.2, 2.52, cz], null, [3.0, 0.3, L], '#d8a85a', { cast: false });
-    for (let z = z0 + 1; z < z1 - 1; z += 2.2) inst('brkMerlon', GEO.box, MAT.instFar, [96.3, 3.05, z], null, [0.8, 0.8, 1.1], '#c8944a', { cast: false });
-    for (let z = z0 + 0.5; z < z1; z += rr(1.6, 3.2)) inst('brkJ', GEO.box, MAT.instFar, [95.88, 0.2, z], null, [0.04, 4.0, 0.08], '#7a4a1e', { cast: false });
-    inst('brkWet', GEO.box, MAT.instFar, [95.88, -1.62, cz], null, [0.05, 0.6, L], '#5a3a1e', { cast: false });
-    for (let z = z0 + 6; z < z1 - 3; z += 12) { inst('brkLamp', GEO.box, MAT.lit, [96.0, 3.9, z], null, [0.3, 0.4, 0.3], null, { cast: false }); glowSprite(95.6, 3.9, z, '#ffb060', 2.6, 0.5); }
-    for (let z = z0 + 2; z < z1; z += 3.5) foamRing(95.7, z, -1.9, 1.4);
+    inst('brk', GEO.box, MAT.instFar, [205.2, 0.2, cz], null, [2.6, 4.4, L], '#b07a3a', { cast: false });
+    inst('brkCap', GEO.box, MAT.instFar, [205.2, 2.52, cz], null, [3.0, 0.3, L], '#d8a85a', { cast: false });
+    for (let z = z0 + 1; z < z1 - 1; z += 2.2) inst('brkMerlon', GEO.box, MAT.instFar, [204.3, 3.05, z], null, [0.8, 0.8, 1.1], '#c8944a', { cast: false });
+    for (let z = z0 + 0.5; z < z1; z += rr(1.6, 3.2)) inst('brkJ', GEO.box, MAT.instFar, [203.88, 0.2, z], null, [0.04, 4.0, 0.08], '#7a4a1e', { cast: false });
+    inst('brkWet', GEO.box, MAT.instFar, [203.88, -1.62, cz], null, [0.05, 0.6, L], '#5a3a1e', { cast: false });
+    for (let z = z0 + 6; z < z1 - 3; z += 12) { inst('brkLamp', GEO.box, MAT.lit, [204.0, 3.9, z], null, [0.3, 0.4, 0.3], null, { cast: false }); glowSprite(203.6, 3.9, z, '#ffb060', 2.6, 0.5); }
+    for (let z = z0 + 2; z < z1; z += 3.5) foamRing(203.7, z, -1.9, 1.4);
     // farol na ponta do quebra-mar
-    inst('brkTower', GEO.cyl6, MAT.instFar, [97.2, 5.2, -66], null, [1.6, 9, 1.6], '#c8944a', { cast: false });
-    inst('brkTowerTop', GEO.cone, MAT.instFar, [97.2, 10.9, -66], null, [2.0, 2.4, 2.0], '#8a3a2a', { cast: false });
-    inst('brkTowerLit', GEO.box, MAT.lit, [97.2, 9.2, -65.2], null, [0.7, 0.9, 0.2], null, { cast: false }); glowSprite(97.2, 9.2, -64.6, '#ffc070', 7, 0.55); }
+    inst('brkTower', GEO.cyl6, MAT.instFar, [205.2, 5.2, -66], null, [1.6, 9, 1.6], '#c8944a', { cast: false });
+    inst('brkTowerTop', GEO.cone, MAT.instFar, [205.2, 10.9, -66], null, [2.0, 2.4, 2.0], '#8a3a2a', { cast: false });
+    inst('brkTowerLit', GEO.box, MAT.lit, [205.2, 9.2, -65.2], null, [0.7, 0.9, 0.2], null, { cast: false }); glowSprite(205.2, 9.2, -64.6, '#ffc070', 7, 0.55); }
   farShore1();
   // cais de fundo
   for (let x = -10; x < 96; x += 0.5) inst('bgdock', GEO.box, MAT.inst, [x, -0.6, -9], [0, 0, rr(-0.05, 0.05)], [0.45, 0.16, 3.4], rpick(['#6a2a22', '#7a3226', '#5a2420']), { cast: false });
@@ -1687,7 +1767,7 @@ function decorZone1() {
   for (const [x, y] of [[-3, 0], [37, 0], [46, 0], [80, 2.5]]) crateDecor(x, y, -1.9, rr(1, 1.3), rr(-0.3, 0.3));
   for (const x of [26, 49]) { const c = part(world, new THREE.TorusGeometry(0.4, 0.13, 6, 14), MAT.rope, [x, 0.13, -1.5], [1, 1, 1], [Math.PI / 2, 0, 0]); c.scale.set(1, 1, 0.6); }
   // cais elevado (68-96): bandeiras e estandartes
-  banner(74, 7.5, -2.4, 1.4, 3.6, MAT.clothR); banner(88, 7.5, -2.4, 1.4, 3.6, MAT.clothP);
+  banner(74, 7.5, -2.4, 1.4, 3.6, MAT.clothR, 1, true); banner(88, 7.5, -2.4, 1.4, 3.6, MAT.clothP, 1, true);
   pole(74, 2.5, -2.4, 5); pole(88, 2.5, -2.4, 5);
   for (let x = 69; x < 96; x += 2.2) inst('merlon1', GEO.box, MAT.inst, [x, 3.0, -2.2], null, [1.1, 1.0, 0.6], '#a08aa8');
   // corvos/silhuetas? — fumaça subindo do navio
@@ -1734,11 +1814,9 @@ function decorZone2() {
   for (const x of [128, 140, 152]) for (let i = 0; i < 12; i++) inst('chain', GEO.chain, MAT.inst, [x, 16 - i * 0.32, -1], [0, i % 2 ? Math.PI / 2 : 0, 0], 0.15, '#3a3440');
 }
 
-function decorZone3() {
-  buildCity(180, 260, -70, 0, '#3a4a20', 3, 6, 18);
-  // casas do bazar
-  let x = 194; const rnd = mulberry(31);
-  while (x < 236) {
+function bazarHouses(x0, x1, seed) {
+  let x = x0; const rnd = mulberry(seed);
+  while (x < x1) {
     const w = 5 + rnd() * 4, h = 7 + rnd() * 7;
     const hm = new THREE.Mesh(boxGeoUV(w, h, 5, 4), MAT.bazar); hm.position.set(x + w / 2, 4 + h / 2 - 0.5, -14); hm.receiveShadow = true; world.add(hm);
     part(world, GEO.box, MAT.bazarTop, [x + w / 2, 4 + h - 0.4, -14], [w + 0.4, 0.5, 5.4]);
@@ -1747,6 +1825,10 @@ function decorZone3() {
     const aw = new THREE.Mesh(GEO.plane, rpick([MAT.clothR, MAT.clothB, MAT.clothG, MAT.clothP])); aw.scale.set(w * 0.8, 2.2, 1); aw.position.set(x + w / 2, 4 + h * 0.35, -10.6); aw.rotation.x = -0.9; world.add(aw);
     x += w + 0.4;
   }
+}
+function decorZone3() {
+  buildCity(180, 260, -70, 0, '#3a4a20', 3, 6, 18);
+  bazarHouses(194, 236, 31);
   // arcos do altar de medalhões (3ª captura)
   for (const ax of [207, 211, 215]) {
     part(world, GEO.box, MAT.bazar, [ax - 1.55, 7, -2.6], [0.7, 6, 1.6]); part(world, GEO.box, MAT.bazar, [ax + 1.55, 7, -2.6], [0.7, 6, 1.6]);
@@ -1754,7 +1836,7 @@ function decorZone3() {
     part(world, GEO.box, MAT.iron, [ax, 7, -3.28], [2.3, 5.9, 0.12]);
   }
   part(world, GEO.box, MAT.bazarTop, [211, 12.2, -2.6], [10.6, 0.9, 1.8]);
-  for (const sx of [203.5, 218.5]) { crescentStaff(sx, 4, -1.8, 5); banner(sx + (sx < 210 ? -0.9 : 0.9), 8.4, -1.9, 1.2, 3.4, sx < 210 ? MAT.clothB : MAT.clothR); }
+  for (const sx of [203.5, 218.5]) { crescentStaff(sx, 4, -1.8, 5); banner(sx + (sx < 210 ? -0.9 : 0.9), 8.4, -1.9, 1.2, 3.4, sx < 210 ? MAT.clothB : MAT.clothR, 1, true); }
   // barraca + panos
   for (const [sx, mat] of [[200, MAT.clothG], [229, MAT.clothP]]) {
     for (const dx of [-1.5, 1.5]) pole(sx + dx, 4, -2.8, 3.6);
@@ -1762,12 +1844,12 @@ function decorZone3() {
     for (let i = 0; i < 3; i++) pot(sx - 1 + i, 4, -3.2);
   }
   brazier(199, 4, -2, 'green'); brazier(232, 4, -2, 'fire');
-  // fonte de cura
-  part(world, GEO.cyl, MAT.bazarTop, [225, 4.35, -1.2], [1.4, 0.7, 1.4]);
-  const wt = new THREE.Mesh(GEO.cyl, new THREE.MeshBasicMaterial({ color: '#7af0ff' })); wt.scale.set(1.15, 0.1, 1.15); wt.position.set(225, 4.72, -1.2); world.add(wt);
-  part(world, GEO.cyl6, MAT.bazar, [225, 5.6, -1.2], [0.2, 1.8, 0.2]); part(world, GEO.sph, MAT.teal, [225, 6.6, -1.2], [0.35, 0.3, 0.35]);
-  glowSprite(225, 5.2, -0.6, '#60e0ff', 4, 0.45);
-  emitters.push({ x: 225, y: 6.7, z: -1.2, kind: 'water', rate: 30, acc: 0, on: true, size: 1 });
+  // fonte de cura (recuada: o jogador passa na frente)
+  part(world, GEO.cyl, MAT.bazarTop, [225, 4.35, -2.3], [1.4, 0.7, 1.4]);
+  const wt = new THREE.Mesh(GEO.cyl, new THREE.MeshBasicMaterial({ color: '#7af0ff' })); wt.scale.set(1.15, 0.1, 1.15); wt.position.set(225, 4.72, -2.3); world.add(wt);
+  part(world, GEO.cyl6, MAT.bazar, [225, 5.6, -2.3], [0.2, 1.8, 0.2]); part(world, GEO.sph, MAT.teal, [225, 6.6, -2.3], [0.35, 0.3, 0.35]);
+  glowSprite(225, 5.2, -1.7, '#60e0ff', 4, 0.45);
+  emitters.push({ x: 225, y: 6.7, z: -2.3, kind: 'water', rate: 30, acc: 0, on: true, size: 1 });
 }
 
 function decorZone4() {
@@ -1780,10 +1862,13 @@ function decorZone4() {
     inst('scafD', GEO.box, MAT.inst, [x + 3, 12.2, -4.3], [0, 0, 0.83], [8.4, 0.2, 0.2], '#3e2820');
     for (let i = 0; i < 14; i++) inst('scafP', GEO.box, MAT.inst, [x + 0.22 + i * 0.42, 15.8, -4.2], null, [0.38, 0.12, 1.6], rpick(['#5a3a2a', '#4a3020', '#6a4430']));
   }
-  // caixas penduradas (1ª captura)
-  for (const [hx, hy, hz, s] of [[246, 11, -2.4, 1.6], [259, 13, -5.5, 1.3], [272, 10.5, -3, 1.8], [288, 14, -5.8, 1.4], [301, 12.5, -2.8, 1.7], [316, 11, -5, 1.5]]) {
-    const g = new THREE.Group(); g.position.set(hx, 20, hz); world.add(g);
-    beam(g, [0, 0, 0], [0, -(20 - hy) + s / 2, 0], 0.04, MAT.rope);
+  // caixas penduradas (1ª captura): atrás do andaime, entre os postes, presas num trilho que sai do andaime
+  inst('scafRail', GEO.box, MAT.inst, [279, 20, -6.3], null, [86, 0.32, 0.32], '#3e2820');
+  for (let x = 236; x < 322; x += 6) inst('scafRailC', GEO.box, MAT.inst, [x, 20, -5.25], null, [0.26, 0.26, 2.1], '#3e2820');
+  for (const [hx, hy, s] of [[239, 11, 1.5], [251, 13, 1.3], [263, 10.5, 1.6], [275, 14, 1.4], [287, 12, 1.5], [299, 11.5, 1.4], [317, 13, 1.3]]) {
+    const hz = -6.3, g = new THREE.Group(); g.position.set(hx, 20, hz); world.add(g);
+    part(g, GEO.box, MAT.iron, [0, -0.25, 0], [0.18, 0.3, 0.42]);
+    beam(g, [0, -0.3, 0], [0, -(20 - hy) + s * 1.2, 0], 0.04, MAT.rope);
     const c = part(g, GEO.box, MAT.crate, [0, -(20 - hy), 0], [s, s, s]); c.rotation.y = 0.3;
     beam(g, [-s / 2, -(20 - hy) + s / 2, 0], [0, -(20 - hy) + s * 1.2, 0], 0.03, MAT.rope); beam(g, [s / 2, -(20 - hy) + s / 2, 0], [0, -(20 - hy) + s * 1.2, 0], 0.03, MAT.rope);
     const ph = hx; animated.push((t) => { g.rotation.z = Math.sin(t * 0.7 + ph) * 0.035; });
@@ -1793,6 +1878,57 @@ function decorZone4() {
   // primeiro plano
   for (const x of [237, 283, 319]) brazier(x, 4, -2, 'blue');
   banner(300, 13.5, -3.2, 2, 5, MAT.clothP); banner(310, 13.5, -3.2, 2, 5, MAT.clothR);
+}
+
+// ================================================================ FASE I — trechos novos (fase com o dobro do tamanho)
+// Porto estendido (96–204): cais dos mercadores, segundo navio, docas sobre a água
+function decorHarborExt() {
+  buildCity(140, 260, -120, -4, '#5a1a2a', 41, 6, 22);
+  buildCity(120, 232, -75, -3, '#6a2430', 42, 4, 14);
+  buildShip(160, -26);
+  for (let x = 96; x < 204; x += 0.5) inst('bgdock', GEO.box, MAT.inst, [x, -0.6, -9], [0, 0, rr(-0.05, 0.05)], [0.45, 0.16, 3.4], rpick(['#6a2a22', '#7a3226', '#5a2420']), { cast: false });
+  for (let x = 98; x < 204; x += 3) { inst('bgpost', GEO.cyl6, MAT.inst, [x, -1.25, -7.4], null, [0.16, 1.4, 0.16], '#3a1e16', { cast: false }); foamRing(x, -7.4, -1.9, 0.45); }
+  for (let i = 0; i < 22; i++) crateDecor(rr(98, 202), -0.5, rr(-10, -8), rr(0.9, 1.6), rr(0, 1));
+  // estacas, barcos e destroços na água da frente
+  for (const [x, z, n] of [[114, 6.4, 2], [129.5, 5.4, 1], [142, 7.0, 3], [153, 5.6, 1], [158, 6.8, 2], [171, 5.8, 1], [181, 6.6, 2], [189, 5.6, 1]]) {
+    for (let k = 0; k < n; k++) mooringPile(x + k * 0.48, z + (k % 2) * 0.35, rr(0.2, 1.4) + (n > 1 ? 0.5 - k * 0.3 : 0), rr(-0.07, 0.07));
+    if (n > 1) for (const yy of [-0.2, 0.25]) beam(world, [x - 0.05, yy, z + 0.15], [x + (n - 1) * 0.48 + 0.05, yy, z + 0.2], 0.05, MAT.rope);
+  }
+  rowboat(121, 9.5, 0.3); rowboat(163, 4.8, -0.25); buoy(136, 10); buoy(178, 9);
+  flotsam(126, 11, 'barrel'); flotsam(147, 9.6, 'planks'); flotsam(168, 11.5, 'crate');
+  for (const [a, b] of [[96, 110], [192, 204]]) { foamStrip(a, b, 2.68, -1.9, 1.1); inst('wetline', GEO.box, MAT.inst, [(a + b) / 2, -1.72, 2.69], null, [b - a, 0.36, 0.04], '#3a2830', { cast: false }); }
+  // adereços
+  for (const x of [118, 141, 166]) lampPost(x, 0, -1.8);
+  lampPost(102, 2.5, -1.8); lampPost(182, 0, -1.8); lampPost(198, 2.5, -1.8);
+  for (const [x, y] of [[112, 0], [125, 0], [134, 0], [147, 0], [162, 0], [178, 0], [189, 0], [200, 2.5]]) barrel(x, y, rr(-2.2, -1.4), rr(0.85, 1));
+  for (const [x, y] of [[121, 0], [137, 0], [176, 0], [184, 0], [195, 2.5]]) crateDecor(x, y, -1.9, rr(1, 1.3), rr(-0.3, 0.3));
+  for (const [x0, x1] of [[96, 110], [192, 204]]) for (let x = x0 + 1; x < x1; x += 2.2) inst('merlon1', GEO.box, MAT.inst, [x, 3.0, -2.2], null, [1.1, 1.0, 0.6], '#a08aa8');
+  banner(194, 7.5, -2.4, 1.4, 3.6, MAT.clothP, 1, true); pole(194, 2.5, -2.4, 5);
+  banner(202, 7.5, -2.4, 1.4, 3.6, MAT.clothR, 1, true); pole(202, 2.5, -2.4, 5);
+  for (const [x, y, z] of [[150, 6, -18], [185, 5, -20]]) emitters.push({ x, y, z, kind: 'smoke', rate: 3, acc: 0, on: true, size: 3 });
+  for (const [x, y] of [[140, 13], [172, 11]]) emitters.push({ x, y, z: -22, kind: 'fire', rate: 18, acc: 0, on: true, size: 2.2 });
+}
+// Rua do bazar (406–443): casas, barracas e lanternas antes do refúgio
+function decorBazarStreet() {
+  buildCity(398, 446, -72, 0, '#3a4a20', 43, 6, 18);
+  bazarHouses(404, 440, 77);
+  for (const [sx, mat] of [[414, MAT.clothR], [432, MAT.clothB]]) {
+    for (const dx of [-1.5, 1.5]) pole(sx + dx, 4, -2.8, 3.6);
+    const c = new THREE.Mesh(GEO.plane, mat); c.scale.set(3.6, 2.6, 1); c.position.set(sx, 7.4, -2.0); c.rotation.x = -1.0; c.castShadow = true; world.add(c);
+    for (let i = 0; i < 3; i++) crateDecor(sx - 1 + i, 4, -3.2, 0.7, rr(-0.3, 0.3));
+  }
+  for (const x of [409, 423, 438]) lampPost(x, 4, -1.8);
+  brazier(407, 4, -2, 'fire'); brazier(427, 4, -2, 'green');
+  for (const [x, y] of [[411, 4], [420, 4], [435, 4]]) barrel(x, y, rr(-2.2, -1.6), rr(0.85, 1));
+}
+// Pátio estendido (656–696): muro roxo, torres em ruínas e sentinelas de pedra
+function decorCourtyardExt() {
+  buildCity(640, 702, -42, 0, '#3a0a1e', 44, 10, 26);
+  const wall = new THREE.Mesh(boxGeoUV(48.5, 10, 2, 4), MAT.purple); wall.position.set(680.2, 9, -7.45); wall.receiveShadow = true; world.add(wall);
+  part(world, GEO.box, MAT.purpleTop, [680, 14.1, -6.62], [48, 0.5, 0.6]); part(world, GEO.box, MAT.purpleTop, [680, 4.3, -6.22], [48, 0.6, 1.2]);
+  for (const [tx, th] of [[662, 20], [684, 14]]) { part(world, GEO.box, toonC('#4a1428'), [tx, th / 2, -20], [5, th, 5]); for (let i = 0; i < 3; i++) part(world, GEO.box, toonC('#4a1428'), [tx - 1.8 + i * 1.8, th + 0.6, -20], [1, 1.2, 5]); }
+  for (const sx of [666, 670, 686]) statueFigure(sx, 4.6, -6, 1.7, { ry: -Math.PI / 2 + 0.35, p: { shL: [-0.7, 0, 0.25], elL: -1.3, shR: [-0.55, 0, -0.15], elR: -1.1 }, shield: true, spear: true }, MAT.statue);
+  brazier(660, 4, -2, 'fire'); brazier(680, 4, -2, 'fire'); brazier(694, 4, -2, 'fire');
 }
 
 function decorZone5() {
@@ -3471,7 +3607,7 @@ function decorL2B() {
   }
   part(world, GEO.box, MAT.towerTop, [203, 16.2, -2.6], [10.6, 0.9, 1.8]);
   const dome = new THREE.Mesh(GEO.sph, MAT.teal); dome.scale.set(4.5, 3.5, 2); dome.position.set(203, 16.6, -2.8); world.add(dome);
-  for (const sx of [196, 210]) { crescentStaff(sx, 8, -1.8, 5); banner(sx + (sx < 203 ? -0.9 : 0.9), 12.4, -1.9, 1.2, 3.4, MAT.clothP); }
+  for (const sx of [196, 210]) { crescentStaff(sx, 8, -1.8, 5); banner(sx + (sx < 203 ? -0.9 : 0.9), 12.4, -1.9, 1.2, 3.4, MAT.clothP, 1, true); }
   buildFountain(212.5, 8);
 }
 function buildFountain(x, y) {
@@ -4730,7 +4866,7 @@ function decorL4B() {
   for (let x = 112; x < 200; x += rr(6, 10)) { const h = rr(20, 34), w = rr(6, 10); const m = new THREE.Mesh(boxGeoUV(w, h, 6, 4), MAT.rock); m.position.set(x, -16 + h / 2, rr(-26, -16)); m.receiveShadow = true; world.add(m); part(world, GEO.box, MAT.snowW, [x, -16 + h + 0.2, m.position.z], [w + 0.3, 0.5, 6.3]); }
   for (let i = 0; i < 6; i++) { const x = rr(118, 190); const ky = rr(12, 16); inst('cchainW', GEO.box, MAT.inst, [x, ky - 0.4, -6], null, [0.45, 0.5, 0.45], '#3a3440'); for (let k = 0; 44 - k * 0.35 > ky; k++) inst('cchain', GEO.chain, MAT.inst, [x, 44 - k * 0.35, -6], [0, k % 2 ? Math.PI / 2 : 0, 0], 0.17, '#4a4450'); }
   for (const [x, y] of [[115, 3], [143, 4], [165, 4], [190, 5]]) brazier(x, y, -2, 'fire');
-  banner(150, 9, -2.8, 1.4, 3.6, MAT.clothB); pole(150, 4, -2.8, 5); banner(158, 9, -2.8, 1.4, 3.6, MAT.clothR); pole(158, 4, -2.8, 5);
+  banner(150, 9, -2.8, 1.4, 3.6, MAT.clothB, 1, true); pole(150, 4, -2.8, 5); banner(158, 9, -2.8, 1.4, 3.6, MAT.clothR, 1, true); pole(158, 4, -2.8, 5);
   // mosteiro
   const back = new THREE.Mesh(boxGeoUV(24, 18, 1, 4), MAT.wood); back.position.set(206, 13, -6); world.add(back);
   for (let x = 198; x <= 214; x += 4) { part(world, GEO.box, MAT.woodDark, [x, 11, -4], [0.5, 12, 0.5]); }
@@ -6861,7 +6997,7 @@ function relicRaysTex() {
 // O jogador começa com 3 espaços e pode desbloquear até 5 nos refúgios. Relíquias compradas além do
 // limite vão para a coleção; na tela de Build ele escolhe quais ficam ativas.
 const SLOT_MAX = 5, SLOT_PRICE = { 4: 150, 5: 400 };
-const BUILD = { open: false, row: 'slots', i: 0, pending: null, back: null, prevState: 'play', els: null };
+const BUILD = { open: false, row: 'slots', i: 0, c: 0, k: 0, pending: null, back: null, prevState: 'play', els: null };
 
 function buildState() { // garante os campos no jogador
   const P = player; if (!P.equip) { P.slots = P.slots || 3; P.equip = new Array(SLOT_MAX).fill(null); P.stash = []; } return P;
@@ -6882,7 +7018,7 @@ function acquireRelic(r) {
   const P = buildState();
   if (equipRelic(r.id)) { toast(r.name.toUpperCase(), 1.6); return; }
   P.stash.push(r.id); refreshRelicHUD(); toast('ESPAÇOS CHEIOS', 1.4);
-  setTimeout(() => { if (gameState === 'play' && !BUILD.open) { openBuild(); BUILD.row = 'stash'; BUILD.i = P.stash.length - 1; BUILD.pending = r.id; renderBuild(); } }, 900);
+  setTimeout(() => { if (gameState === 'play' && !BUILD.open) { openBuild(); codexGoTo(r.id); BUILD.pending = r.id; renderBuild(); } }, 900);
 }
 function inRefuge() { return LV && Math.abs(player.x - LV.fountainX) < 26; }
 function buySlot() {
@@ -6906,11 +7042,21 @@ function refreshRelicHUD() {
 }
 
 // ---------- tela ----------
+// Códice: todos os medalhões na ordem em que aparecem (uma coluna por fase). Os que o jogador possui ficam
+// coloridos; os que ainda não encontrou aparecem como silhueta trancada.
+const CHAPTERS = 10, PER_CH = 3;
+function codexList() {   // 10 capítulos × 3 medalhões; os capítulos ainda não feitos aparecem como lacres
+  const lists = [RELICS1, RELICS2, RELICS3, RELICS4, RELICS5, RELICS6];
+  const out = [];
+  for (let c = 0; c < CHAPTERS; c++) { const L = lists[c] || []; const col = []; for (let k = 0; k < PER_CH; k++) col.push({ r: L[k] || null, lv: c + 1 }); out.push(col); }
+  return out;
+}
+function ownedSet() { const P = buildState(); return new Set([...P.equip.filter(Boolean), ...P.stash]); }
 function openBuild(back) {
   if (!BUILD.els) { BUILD.els = 1; $('bAct').addEventListener('click', (e) => { e.stopPropagation(); if (!$('bAct').classList.contains('off')) buildAct(); }); $('buildScreen').addEventListener('mousedown', (e) => e.stopPropagation()); }
   buildState(); BUILD.open = true; BUILD.back = back || null; BUILD.prevState = gameState; BUILD.pending = null;
   if (gameState === 'play') gameState = 'build';
-  BUILD.row = 'slots'; BUILD.i = Math.max(0, player.equip.findIndex((x, i) => i < player.slots && x)); if (BUILD.i < 0) BUILD.i = 0;
+  BUILD.row = 'slots'; BUILD.i = Math.max(0, player.equip.findIndex((x, i) => i < player.slots && x)); BUILD.c = 0; BUILD.k = 0;
   $('buildScreen').classList.remove('hidden'); document.body.classList.add('buildOpen'); $('hud').style.opacity = 0;
   if (AU.ac) AU.mus.gain.value = 0.12; buildMsg(''); renderBuild(true); menuOkSfx();
 }
@@ -6922,14 +7068,39 @@ function closeBuild() {
 let _bMsgT = null;
 function buildMsg(t, bad) { const m = $('bMsg'); m.textContent = t; m.classList.toggle('bad', !!bad); m.classList.toggle('on', !!t); clearTimeout(_bMsgT); if (t) _bMsgT = setTimeout(() => m.classList.remove('on'), 2600); }
 function medCanvas(id, S) { const c = document.createElement('canvas'); c.width = c.height = S; drawRelicArt(c.getContext('2d'), S, relicById(id)); return c; }
-function buildFocus() { // item sob o cursor
+// silhueta trancada: a arte do medalhão apagada em sombra, com cadeado
+function lockedCanvas(r, S) {
+  const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  drawRelicArt(g, S, r); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(22,16,26,.93)'; g.fillRect(0, 0, S, S);
+  g.globalCompositeOperation = 'source-over';
+  const k = S / 160, cx = S / 2, cy = S / 2 + 6 * k; g.lineWidth = 5 * k; g.strokeStyle = 'rgba(170,160,190,.7)';
+  g.beginPath(); g.arc(cx, cy - 12 * k, 11 * k, Math.PI, 0); g.stroke();
+  g.fillStyle = 'rgba(170,160,190,.75)'; g.fillRect(cx - 17 * k, cy - 12 * k, 34 * k, 26 * k);
+  g.fillStyle = 'rgba(22,16,26,1)'; g.beginPath(); g.arc(cx, cy - 2 * k, 4 * k, 0, 7); g.fill(); g.fillRect(cx - 1.6 * k, cy, 3.2 * k, 8 * k);
+  return c;
+}
+function sealedCanvas(S) {   // medalhão de um capítulo que ainda virá
+  const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), k = S / 160, cx = S / 2, cy = S / 2;
+  g.fillStyle = '#17111b'; g.beginPath(); g.arc(cx, cy, 50 * k, 0, 7); g.fill();
+  g.lineWidth = 6 * k; g.strokeStyle = '#3a3040'; g.stroke(); g.lineWidth = 2 * k; g.strokeStyle = '#2a222e'; g.beginPath(); g.arc(cx, cy, 40 * k, 0, 7); g.stroke();
+  g.fillStyle = 'rgba(150,140,170,.55)'; g.font = `bold ${44 * k}px Georgia,serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', cx, cy + 2 * k);
+  return c;
+}
+function codexAt(c, k) { const L = codexList(); return L[c] && L[c][k]; }
+function buildFocus() {
   const P = player;
   if (BUILD.row === 'slots') { const i = BUILD.i; return i < P.slots ? { kind: P.equip[i] ? 'eq' : 'empty', id: P.equip[i], i } : { kind: 'locked', i }; }
-  return { kind: 'stash', id: P.stash[BUILD.i], i: BUILD.i };
+  const e = codexAt(BUILD.c, BUILD.k); if (!e) return { kind: 'none' };
+  if (!e.r) return { kind: 'sealed', lv: e.lv };
+  const slot = P.equip.indexOf(e.r.id);
+  if (slot >= 0 && slot < P.slots) return { kind: 'cxEq', id: e.r.id, i: slot, lv: e.lv };
+  if (P.stash.includes(e.r.id)) return { kind: 'stash', id: e.r.id, lv: e.lv };
+  return { kind: 'unknown', r: e.r, lv: e.lv };
 }
+const BROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 function renderBuild(full) {
-  const P = player, f = buildFocus();
-  $('bSub').innerHTML = `<b>${P.equip.slice(0, P.slots).filter(Boolean).length}</b> de <b>${P.slots}</b> espaços em uso &nbsp;·&nbsp; <span class="cico"></span> ${P.coins}`;
+  const P = player, f = buildFocus(), own = ownedSet(), L = codexList(), total = CHAPTERS * PER_CH;
+  $('bSub').innerHTML = `<b>${P.equip.slice(0, P.slots).filter(Boolean).length}</b> de <b>${P.slots}</b> espaços em uso &nbsp;·&nbsp; <b>${own.size}</b>/${total} medalhões &nbsp;·&nbsp; <span class="cico"></span> ${P.coins}`;
   // espaços
   const S = $('bSlots'); S.innerHTML = '';
   for (let i = 0; i < SLOT_MAX; i++) {
@@ -6938,65 +7109,99 @@ function renderBuild(full) {
     if (id && !locked) { d.appendChild(medCanvas(id, 220)); d.style.setProperty('--rc', rarityOf(relicById(id)).c); }
     else if (locked) { const next = i === P.slots; d.innerHTML = `<div class="lock"></div><div class="lp">${next ? '<span class="cico"></span>' + SLOT_PRICE[i + 1] : 'bloqueado'}</div>`; if (!next) d.classList.add('far'); }
     else d.innerHTML = '<div class="eIn">vazio</div>';
-    const n = document.createElement('div'); n.className = 'sNum'; n.textContent = ['I', 'II', 'III', 'IV', 'V'][i]; d.appendChild(n);
+    const n = document.createElement('div'); n.className = 'sNum'; n.textContent = BROMAN[i]; d.appendChild(n);
     d.addEventListener('mouseenter', () => { if (BUILD.row !== 'slots' || BUILD.i !== i) { BUILD.row = 'slots'; BUILD.i = i; menuTick(); renderBuild(); } });
     d.addEventListener('click', (e) => { e.stopPropagation(); BUILD.row = 'slots'; BUILD.i = i; buildAct(); });
     S.appendChild(d);
   }
-  // coleção
-  const C = $('bStash'); C.innerHTML = ''; $('bColN').textContent = P.stash.length ? `(${P.stash.length})` : '';
-  if (!P.stash.length) C.innerHTML = '<div class="bEmpty">Nenhum medalhão guardado. Compre medalhões nos altares dos refúgios — os que não couberem nos espaços ficam aqui.</div>';
-  P.stash.forEach((id, i) => {
-    const d = document.createElement('div'); d.className = 'mini' + (BUILD.row === 'stash' && BUILD.i === i ? ' sel' : '') + (BUILD.pending === id ? ' pend' : '');
-    d.style.setProperty('--rc', rarityOf(relicById(id)).c); d.appendChild(medCanvas(id, 160));
-    d.addEventListener('mouseenter', () => { if (BUILD.row !== 'stash' || BUILD.i !== i) { BUILD.row = 'stash'; BUILD.i = i; menuTick(); renderBuild(); } });
-    d.addEventListener('click', (e) => { e.stopPropagation(); BUILD.row = 'stash'; BUILD.i = i; buildAct(); });
-    C.appendChild(d);
+  // códice: uma coluna por fase, na ordem em que os medalhões aparecem
+  const C = $('bCodex'); C.innerHTML = ''; $('bColN').textContent = `(${own.size}/${total})`;
+  L.forEach((col, c) => {
+    const site = (typeof MAP_SITES !== 'undefined' && MAP_SITES[c]) || null, cc = site ? `rgb(${site.col.join(',')})` : '#c9a25a';
+    const box = document.createElement('div'); box.className = 'cxCol' + (c + 1 === LEVEL ? ' cur' : '') + (col.some((e) => e.r && own.has(e.r.id)) || c + 1 <= LEVEL ? '' : ' fut'); box.style.setProperty('--cc', cc);
+    const sealed = !col.some((e) => e.r); if (sealed) box.classList.add('seal');
+    box.innerHTML = `<div class="cxH"><div class="cxN">${BROMAN[c]}</div><div class="cxR">${site ? site.region : 'em breve'}</div></div>`;
+    const row = document.createElement('div'); row.className = 'cxRow'; box.appendChild(row);
+    col.forEach((e, k) => {
+      if (!e.r) { const d = document.createElement('div'); d.className = 'mini lockd sealed' + (BUILD.row === 'codex' && BUILD.c === c && BUILD.k === k ? ' sel' : ''); d.appendChild(sealedCanvas(160));
+        d.addEventListener('mouseenter', () => { if (BUILD.row !== 'codex' || BUILD.c !== c || BUILD.k !== k) { BUILD.row = 'codex'; BUILD.c = c; BUILD.k = k; menuTick(); renderBuild(); } }); row.appendChild(d); return; }
+      const id = e.r.id, has = own.has(id), slot = P.equip.indexOf(id), eq = has && slot >= 0 && slot < P.slots;
+      const d = document.createElement('div'); d.className = 'mini' + (has ? '' : ' lockd') + (eq ? ' eq' : '') + (BUILD.row === 'codex' && BUILD.c === c && BUILD.k === k ? ' sel' : '') + (BUILD.pending === id ? ' pend' : '');
+      if (eq) d.dataset.s = BROMAN[slot];
+      d.style.setProperty('--rc', rarityOf(e.r).c); d.appendChild(has ? medCanvas(id, 160) : lockedCanvas(e.r, 160));
+      d.addEventListener('mouseenter', () => { if (BUILD.row !== 'codex' || BUILD.c !== c || BUILD.k !== k) { BUILD.row = 'codex'; BUILD.c = c; BUILD.k = k; menuTick(); renderBuild(); } });
+      d.addEventListener('click', (ev) => { ev.stopPropagation(); BUILD.row = 'codex'; BUILD.c = c; BUILD.k = k; buildAct(); });
+      row.appendChild(d);
+    });
+    C.appendChild(box);
   });
   // detalhe
-  const D = $('bDetail'), r = f.id ? relicById(f.id) : null;
+  const D = $('bDetail'), id = f.id, r = id ? relicById(id) : null; D.classList.remove('unk');
+  const ic = $('bIco'), icg = ic.getContext('2d'); icg.clearRect(0, 0, ic.width, ic.height);
   if (r) {
     const rc = rarityOf(r); D.style.setProperty('--rc', rc.c); D.style.setProperty('--rd', rc.d); D.classList.remove('blank');
-    const ic = $('bIco'); drawRelicArt(ic.getContext('2d'), ic.width, r);
+    drawRelicArt(icg, ic.width, r);
     $('bRar').textContent = r.rar; $('bName').textContent = r.name; $('bDesc').innerHTML = r.desc;
-    $('bState').textContent = f.kind === 'eq' ? 'equipado · espaço ' + ['I', 'II', 'III', 'IV', 'V'][f.i] : BUILD.pending === r.id ? 'escolha um espaço para ele' : 'guardado na coleção';
+    $('bState').textContent = (f.kind === 'eq' || f.kind === 'cxEq') ? 'equipado · espaço ' + BROMAN[f.i] : BUILD.pending === r.id ? 'escolha um espaço para ele' : 'na sua coleção';
+  } else if (f.kind === 'sealed') {
+    D.classList.remove('blank'); D.classList.add('unk'); D.style.setProperty('--rc', '#9a90a8'); D.style.setProperty('--rd', '#16101c');
+    icg.drawImage(sealedCanvas(ic.width), 0, 0);
+    $('bRar').textContent = 'capítulo ' + BROMAN[f.lv - 1]; $('bName').textContent = 'Medalhão lacrado';
+    $('bDesc').innerHTML = 'Este capítulo da jornada de Ilyar <em>ainda está por vir</em>.'; $('bState').textContent = 'em breve';
+  } else if (f.kind === 'unknown') {
+    D.classList.remove('blank'); D.classList.add('unk'); D.style.setProperty('--rc', '#9a90a8'); D.style.setProperty('--rd', '#16101c');
+    icg.drawImage(lockedCanvas(f.r, ic.width), 0, 0);
+    const site = (typeof MAP_SITES !== 'undefined' && MAP_SITES[f.lv - 1]) || null;
+    $('bRar').textContent = 'não encontrado'; $('bName').textContent = 'Medalhão desconhecido';
+    $('bDesc').innerHTML = `Repousa no altar do refúgio da <em>Fase ${BROMAN[f.lv - 1]}${site ? ' · ' + site.region : ''}</em>.<br>Preço: <em>${f.r.price} moedas</em>.`;
+    $('bState').textContent = f.lv > LEVEL ? 'mais adiante na jornada' : '';
   } else {
     D.classList.add('blank'); D.style.setProperty('--rc', '#c9a25a'); D.style.setProperty('--rd', '#2a1a10');
-    const ic = $('bIco'); ic.getContext('2d').clearRect(0, 0, ic.width, ic.height);
     $('bRar').textContent = f.kind === 'locked' ? 'espaço bloqueado' : 'espaço livre';
     $('bName').textContent = f.kind === 'locked' ? `${f.i + 1}º espaço de poder` : 'Espaço vazio';
-    $('bDesc').innerHTML = f.kind === 'locked' ? (f.i === P.slots ? `Desbloqueie por <em>${SLOT_PRICE[f.i + 1]} moedas</em> em qualquer refúgio. ${inRefuge() ? '' : '<br>Você não está num refúgio agora.'}` : 'Desbloqueie o espaço anterior primeiro.') : 'Escolha um medalhão da coleção para equipar aqui.';
+    $('bDesc').innerHTML = f.kind === 'locked' ? (f.i === P.slots ? `Desbloqueie por <em>${SLOT_PRICE[f.i + 1]} moedas</em> em qualquer refúgio. ${inRefuge() ? '' : '<br>Você não está num refúgio agora.'}` : 'Desbloqueie o espaço anterior primeiro.') : (P.stash.length ? 'Escolha um medalhão da coleção abaixo para equipar aqui.' : 'Compre medalhões nos altares dos refúgios para equipar aqui.');
     $('bState').textContent = '';
   }
   // ação principal
   const A = $('bAct'); let lbl = '', dis = false;
-  if (f.kind === 'eq') lbl = BUILD.pending ? 'TROCAR POR ' + relicById(BUILD.pending).name.toUpperCase() : 'REMOVER';
+  if (f.kind === 'eq' || f.kind === 'cxEq') lbl = BUILD.pending && f.kind === 'eq' ? 'TROCAR POR ' + relicById(BUILD.pending).name.toUpperCase() : 'REMOVER';
   else if (f.kind === 'stash') lbl = P.equip.slice(0, P.slots).some((x) => !x) ? 'EQUIPAR' : 'TROCAR POR UM EQUIPADO';
   else if (f.kind === 'empty') { lbl = BUILD.pending ? 'EQUIPAR AQUI' : 'ESCOLHER DA COLEÇÃO'; dis = !BUILD.pending && !P.stash.length; }
+  else if (f.kind === 'unknown') { lbl = 'AINDA NÃO ENCONTRADO'; dis = true; }
+  else if (f.kind === 'sealed') { lbl = 'EM BREVE'; dis = true; }
   else { lbl = f.i === P.slots ? 'DESBLOQUEAR · ' + SLOT_PRICE[f.i + 1] : 'BLOQUEADO'; dis = f.i !== P.slots || !inRefuge() || P.coins < (SLOT_PRICE[f.i + 1] || 1e9); }
   A.textContent = lbl; A.classList.toggle('off', dis);
 }
+function codexGoTo(id) { const L = codexList(); for (let c = 0; c < L.length; c++) { const k = L[c].findIndex((e) => e.r && e.r.id === id); if (k >= 0) { BUILD.row = 'codex'; BUILD.c = c; BUILD.k = k; return true; } } return false; }
 function buildAct() {
   const P = player, f = buildFocus();
-  if (BUILD.pending && f.kind !== 'stash') {
+  if (BUILD.pending && f.kind !== 'stash' && BUILD.row === 'slots') {
     if (f.kind === 'locked') { buySlot(); return; }
     const id = BUILD.pending; BUILD.pending = null; equipRelic(id, f.i); menuOkSfx(); buildMsg(relicById(id).name + ' equipado'); renderBuild(); return;
   }
-  if (f.kind === 'eq') { unequipRelic(f.i); menuTick(); buildMsg(relicById(f.id).name + ' foi para a coleção'); renderBuild(); }
+  if (f.kind === 'eq' || f.kind === 'cxEq') { unequipRelic(f.i); menuTick(); buildMsg(relicById(f.id).name + ' foi para a coleção'); renderBuild(); }
   else if (f.kind === 'stash' && f.id) {
-    if (equipRelic(f.id)) { menuOkSfx(); buildMsg(relicById(f.id).name + ' equipado'); BUILD.i = Math.min(BUILD.i, P.stash.length - 1); if (!P.stash.length) { BUILD.row = 'slots'; BUILD.i = 0; } }
+    if (equipRelic(f.id)) { menuOkSfx(); buildMsg(relicById(f.id).name + ' equipado'); }
     else { BUILD.pending = f.id; BUILD.row = 'slots'; BUILD.i = 0; menuTick(); buildMsg('Escolha qual espaço trocar'); }
     renderBuild();
-  } else if (f.kind === 'empty') { if (P.stash.length) { BUILD.row = 'stash'; BUILD.i = 0; menuTick(); renderBuild(); } }
+  } else if (f.kind === 'empty') { if (P.stash.length) { codexGoTo(P.stash[0]); menuTick(); renderBuild(); } }
   else if (f.kind === 'locked') buySlot();
+  else if (f.kind === 'unknown' || f.kind === 'sealed') { SFX.deny(); }
 }
+const CX_COLS = 5;   // capítulos por linha no códice
 function buildInput() {
-  const P = player, L = Pressed.ArrowLeft || Pressed.KeyA, R = Pressed.ArrowRight || Pressed.KeyD;
-  const n = BUILD.row === 'slots' ? SLOT_MAX : P.stash.length;
-  if (L || R) { BUILD.i = (BUILD.i + (R ? 1 : -1) + n) % Math.max(1, n); menuTick(); renderBuild(); }
-  else if (Input.mDown && BUILD.row === 'slots' && P.stash.length) { BUILD.row = 'stash'; BUILD.i = Math.min(BUILD.i, P.stash.length - 1); menuTick(); renderBuild(); }
-  else if (Input.mUp && BUILD.row === 'stash') { BUILD.row = 'slots'; BUILD.i = Math.min(BUILD.i, SLOT_MAX - 1); menuTick(); renderBuild(); }
-  else if (Input.mOk) buildAct();
+  const L = Pressed.ArrowLeft || Pressed.KeyA, R = Pressed.ArrowRight || Pressed.KeyD, U = Input.mUp, Dn = Input.mDown;
+  if (BUILD.row === 'slots') {
+    if (L || R) { BUILD.i = (BUILD.i + (R ? 1 : -1) + SLOT_MAX) % SLOT_MAX; menuTick(); renderBuild(); }
+    else if (Dn) { BUILD.row = 'codex'; BUILD.c = Math.min(CX_COLS - 1, BUILD.i); BUILD.k = 0; menuTick(); renderBuild(); }
+  } else {
+    if (L || R) {   // anda pelos medalhões em sequência, atravessando capítulos
+      let g = BUILD.c * PER_CH + BUILD.k + (R ? 1 : -1); const N = CHAPTERS * PER_CH; g = (g + N) % N;
+      BUILD.c = Math.floor(g / PER_CH); BUILD.k = g % PER_CH; menuTick(); renderBuild();
+    } else if (Dn) { if (BUILD.c + CX_COLS < CHAPTERS) { BUILD.c += CX_COLS; menuTick(); renderBuild(); } }
+    else if (U) { if (BUILD.c >= CX_COLS) BUILD.c -= CX_COLS; else { BUILD.row = 'slots'; BUILD.i = Math.min(SLOT_MAX - 1, BUILD.c); } menuTick(); renderBuild(); }
+  }
+  if (Input.mOk) buildAct();
   else if (Input.mBack || Input.buildP) { if (BUILD.pending) { BUILD.pending = null; renderBuild(); } else closeBuild(); }
 }
 
@@ -7009,9 +7214,9 @@ let lastCheckpoint = null, maxZone = -1, curPrompt = '';
 const SHOP = [], ARENA = { state: 'idle', wave: 0, alive: 0, done: false, queue: [], t: 0, gates: [] };
 let bossGate = null, exitGate = null, CINE = null;
 const RELICS1 = [
-  { id: 'chamas', name: 'Chamas Cortantes', rar: 'Corrompido (Refinado)', desc: 'O ataque especial também lança <em>adagas flamejantes</em>.', price: 140, color: '#ff7a2a', x: 207 },
-  { id: 'sede', name: 'Sede da Lâmina', rar: 'Raro', desc: 'Cada golpe que acerta um inimigo <em>restaura 2 de vida</em>.', price: 110, color: '#ff2a4a', x: 211 },
-  { id: 'vento', name: 'Rastro do Vento', rar: 'Incomum', desc: 'Sua esquiva deixa um <em>corte de vento</em> que fere os inimigos no caminho.', price: 90, color: '#3af0c0', x: 215 },
+  { id: 'chamas', name: 'Chamas Cortantes', rar: 'Corrompido (Refinado)', desc: 'O ataque especial também lança <em>adagas flamejantes</em>.', price: 140, color: '#ff7a2a', x: 453 },
+  { id: 'sede', name: 'Sede da Lâmina', rar: 'Raro', desc: 'Cada golpe que acerta um inimigo <em>restaura 2 de vida</em>.', price: 110, color: '#ff2a4a', x: 457 },
+  { id: 'vento', name: 'Rastro do Vento', rar: 'Incomum', desc: 'Sua esquiva deixa um <em>corte de vento</em> que fere os inimigos no caminho.', price: 90, color: '#3af0c0', x: 461 },
 ];
 const PROMPTS1 = [
   { x0: -12, x1: 9, html: '<b>A</b><b>D</b> mover &nbsp;·&nbsp; <b>ESPAÇO</b> pular · no ar, <b>ESPAÇO</b> de novo = <em>pulo duplo</em>' },
@@ -7032,9 +7237,40 @@ function loadSave() { try { return JSON.parse(localStorage.getItem('lamina_save'
 function writeSave(o) { try { localStorage.setItem('lamina_save', JSON.stringify(o)); } catch (e) { } }
 function gotoLevel(n, go) { const u = location.href.split('?')[0].split('#')[0]; const q = []; if (n !== 1) q.push('fase=' + n); if (go) q.push('go=1'); location.href = u + (q.length ? '?' + q.join('&') : ''); }
 // ---------------------------------------------------------------- construção
+// Fase I com o dobro do tamanho: cada trecho original é construído deslocado (withOffset) e entre eles
+// entram trechos novos. M1() converte uma coordenada do layout original para o layout novo.
+//   0–96 porto · 96–204 porto estendido (novo) · 204–305 muralhas · 305–406 muralhas II (novo)
+//   406–443 rua do bazar (novo) · 443–480 refúgio · 480–568 cisterna I (novo) · 568–656 cisterna + arena
+//   656–696 pátio estendido (novo) · 696–794 pátio do general + chefe
+function M1(x) { return x < 96 ? x : x < 197 ? x + 108 : x < 234 ? x + 246 : x < 322 ? x + 334 : x + 374; }
+function zone2Terrain(variant) {   // muralhas: fosso de espinhos com blocos e plataformas que desmoronam
+  addSolid(96, -14, 120, 2.5, 'sand');
+  addSolid(120, -14, 160, -3, 'sand', { chips: false }); addSpikes(120, 160, -3);
+  if (!variant) {
+    addSolid(123, 0, 126.5, 2.5, 'block'); addSolid(129.5, 1.5, 132.5, 3.5, 'crumble'); addSolid(135.5, 1.0, 138.5, 3.0, 'crumble');
+    addSolid(141.5, 1.8, 145, 4, 'block'); addSolid(148, 1.2, 151, 3.2, 'crumble'); addSolid(154, 1.5, 157, 3.6, 'crumble');
+  } else {
+    addSolid(123, 0.4, 126, 2.9, 'block'); addSolid(129.5, 2.2, 132, 4.2, 'crumble'); addSolid(135.5, 2.8, 138.5, 4.8, 'block');
+    addSolid(142, 1.6, 144.5, 3.6, 'crumble'); addSolid(148, 2.4, 150.5, 4.4, 'crumble'); addSolid(153.5, 1.4, 157, 3.4, 'block');
+  }
+  addSolid(160, -14, 175, 2.5, 'sand');
+  addSolid(167.5, 5.6, 172.6, 6.0, 'ledge', { oneway: false });
+  addSolid(175, -14, 197, 10, 'sand');
+}
+function cisternTerrain(arena, o = {}) {   // cisterna: pontes sobre espinhos e plataformas de madeira
+  if (!o.skipFirst) addSolid(234, -14, 241, 4, 'dark');
+  addSolid(241, 3.6, 256, 4, 'bridge', { oneway: false });
+  addSolid(241, -14, 256, -5, 'dark', { chips: false }); addSpikes(241, 256, -5);
+  addSolid(256, -14, 262, 4, 'dark');
+  addSolid(262, 3.6, 280, 4, 'bridge', { oneway: false });
+  addSolid(262, -14, 280, -5, 'dark', { chips: false }); addSpikes(262, 280, -5);
+  addSolid(280, -14, o.endX || 322, 4, 'dark');
+  addSolid(291, 7.6, 297, 8, 'ledge', { oneway: false }); addSolid(305, 7.6, 311, 8, 'ledge', { oneway: false });
+  if (arena) ARENA.gates = [addGate(281.2, 4, 16, 'dark'), addGate(321, 4, 16, 'dark')];
+}
 function buildLevel1() {
   initMaterials();
-  // ZONA 1 — Porto em Chamas
+  // ---------- ZONA 1 — Porto em Chamas (original, 0–96)
   addSolid(-40, -14, -12, 26, 'quay');
   addSolid(-12, -14, 10, 0, 'quay');
   addSolid(10, -0.4, 40, 0, 'dock');
@@ -7042,50 +7278,56 @@ function buildLevel1() {
   addSolid(27.8, 0, 29.2, 1.4, 'crate'); addSolid(28.0, 1.4, 29.2, 2.6, 'crate');
   addSolid(44.5, -0.4, 68, 0, 'dock');
   addSolid(65.6, 0, 67.0, 1.3, 'crate');
-  addSolid(68, -14, 96, 2.5, 'quay');
+  addSolid(68, -14, 110, 2.5, 'quay');   // cais elevado contínuo até o porto estendido
   hazards.push({ x0: 9, y0: -40, x1: 69, y1: -1.75, kind: 'water', dmg: 15 });
-  // ZONA 2 — Muralhas de Arenito
-  addSolid(96, -14, 120, 2.5, 'sand');
-  addSolid(120, -14, 160, -3, 'sand', { chips: false }); addSpikes(120, 160, -3);
-  addSolid(123, 0, 126.5, 2.5, 'block');
-  addSolid(129.5, 1.5, 132.5, 3.5, 'crumble');
-  addSolid(135.5, 1.0, 138.5, 3.0, 'crumble');
-  addSolid(141.5, 1.8, 145, 4, 'block');
-  addSolid(148, 1.2, 151, 3.2, 'crumble');
-  addSolid(154, 1.5, 157, 3.6, 'crumble');
-  addSolid(160, -14, 175, 2.5, 'sand');
-  addSolid(167.5, 5.6, 172.6, 6.0, 'ledge', { oneway: false });
-  addSolid(175, -14, 197, 10, 'sand');
-  // ZONA 3 — Bazar
-  addSolid(197, -14, 234, 4, 'bazar');
-  // ZONA 4 — Cisterna
-  addSolid(234, -14, 241, 4, 'dark');
-  addSolid(241, 3.6, 256, 4, 'bridge', { oneway: false });
-  addSolid(241, -14, 256, -5, 'dark', { chips: false }); addSpikes(241, 256, -5);
-  addSolid(256, -14, 262, 4, 'dark');
-  addSolid(262, 3.6, 280, 4, 'bridge', { oneway: false });
-  addSolid(262, -14, 280, -5, 'dark', { chips: false }); addSpikes(262, 280, -5);
-  addSolid(280, -14, 322, 4, 'dark');
-  addSolid(291, 7.6, 297, 8, 'ledge', { oneway: false }); addSolid(305, 7.6, 311, 8, 'ledge', { oneway: false });
-  ARENA.gates = [addGate(281.2, 4, 16, 'dark'), addGate(321, 4, 16, 'dark')];
-  // ZONA 5 — Pátio do General
-  addSolid(322, -14, 378, 4, 'purple');
-  bossGate = addGate(337.5, 4, 18, 'purple'); exitGate = addGate(377.5, 4, 18, 'purple'); setGateSilent(exitGate, true);
-  addSolid(378, -14, 398, 4, 'purple');
-  addSolid(398, -14, 420, 30, 'purple');
+  decorZone1();
+  // ---------- PORTO ESTENDIDO (novo, 96–204): cais dos mercadores sobre a água
+  addSolid(110, -0.4, 128, 0, 'dock'); addSolid(114.6, 0, 116, 1.3, 'crate');
+  addSolid(132, -0.4, 150, 0, 'dock'); addSolid(139.6, 0, 141, 1.4, 'crate'); addSolid(139.8, 1.4, 141, 2.6, 'crate');
+  // vão largo (13,5): só passa com pulo duplo + esquiva no ar → tablado pequeno → pulo simples até a doca
+  addSolid(163.5, -0.4, 167, 0, 'dock');
+  addSolid(170.5, -0.4, 192, 0, 'dock'); addSolid(173.2, 0, 174.6, 1.3, 'crate'); addSolid(186.4, 0, 187.8, 1.4, 'crate'); addSolid(186.6, 1.4, 187.8, 2.6, 'crate');
+  addSolid(192, -14, 204, 2.5, 'quay');
+  hazards.push({ x0: 109, y0: -40, x1: 193, y1: -1.75, kind: 'water', dmg: 15 });
+  decorHarborExt();
+  // ---------- ZONA 2 — Muralhas de Arenito (original, 204–305)
+  withOffset(108, () => { zone2Terrain(false); decorZone2(); });
+  // ---------- MURALHAS II (novo, 305–406): o mesmo paredão, com outro arranjo de blocos
+  withOffset(209, () => { zone2Terrain(true); decorZone2(); }, -0.06);
+  // ---------- RUA DO BAZAR (novo, 406–443)
+  addSolid(406, -14, 480, 4, 'bazar');   // rua + refúgio num piso só (sem emenda)
+  decorBazarStreet();
+  // ---------- ZONA 3 — Bazar / refúgio (original, 443–480)
+  withOffset(246, () => { decorZone3(); });
+  // ---------- CISTERNA I (novo, 480–568): pontes e plataformas, sem arena
+  withOffset(246, () => { cisternTerrain(false, { endX: 329 }); decorZone4(); }, -0.06);   // o último piso já cobre a entrada da cisterna original
+  // ---------- ZONA 4 — Cisterna + arena (original, 568–656)
+  withOffset(334, () => { cisternTerrain(true, { skipFirst: true }); decorZone4(); });
+  // ---------- PÁTIO ESTENDIDO (novo, 656–696)
+  decorCourtyardExt();
+  // ---------- ZONA 5 — Pátio do General (original, 696–794)
+  withOffset(374, () => {
+    addSolid(282, -14, 378, 4, 'purple');   // começa já no pátio estendido (656): piso contínuo
+    bossGate = addGate(337.5, 4, 18, 'purple'); exitGate = addGate(377.5, 4, 18, 'purple'); setGateSilent(exitGate, true);
+    addSolid(378, -14, 398, 4, 'purple');
+    addSolid(398, -14, 420, 30, 'purple');
+    exitDoor = decorZone5();
+  });
 
-  decorZone1(); decorZone2(); decorZone3(); decorZone4(); exitDoor = decorZone5();
-
-  // potes, baú, moedas soltas
-  for (const [x, y] of [[23, 0], [36, 0], [49, 0], [61, 0], [77, 2.5], [90, 2.5], [104, 2.5], [116, 2.5], [163, 2.5], [181, 10], [195, 10], [238, 4], [259, 4], [284, 4], [318, 4], [326, 4]]) pot(x, y);
-  chest(192.5, 10);
+  // potes, baú, moedas soltas (coordenadas originais convertidas + trechos novos)
+  for (const [x, y] of [[23, 0], [36, 0], [49, 0], [61, 0], [77, 2.5], [90, 2.5], [104, 2.5], [116, 2.5], [163, 2.5], [181, 10], [195, 10], [238, 4], [259, 4], [284, 4], [318, 4], [326, 4]]) pot(M1(x), y);
+  for (const [x, y] of [[100, 2.5], [118, 0], [136, 0], [171.3, 0], [181, 0], [190, 0], [197, 2.5], [313, 2.5], [372, 2.5], [394, 10], [410, 4], [439, 4], [484, 4], [505, 4], [530, 4], [563, 4], [662, 4], [691, 4]]) pot(x, y);
+  chest(M1(192.5), 10); chest(201, 2.5); chest(401, 10);
   coinArc(40.2, 44.3, 0.8, 2.3, 5); staticCoin(17.3, 2.3); staticCoin(28.6, 3.5); staticCoin(66.3, 2.2);
-  for (const [x0, x1, y] of [[126.5, 129.5, 3.8], [132.5, 135.5, 4.4], [138.5, 141.5, 4.2], [145, 148, 5.0], [151, 154, 4.3], [157, 160, 4.4]]) coinArc(x0, x1, y, 1.2, 3);
-  coinArc(168, 172, 6.8, 0.6, 4); coinArc(176, 180, 11, 1.2, 3);
-  coinArc(243, 254, 5.2, 1.5, 6); coinArc(264, 278, 5.2, 1.5, 7);
+  coinArc(128.2, 131.8, 0.8, 2.3, 4); coinArc(151, 162.5, 2.2, 3.4, 7); coinArc(167.3, 170.2, 0.8, 2.0, 3); staticCoin(115.3, 2.2); staticCoin(140.4, 3.5); staticCoin(173.9, 2.2); staticCoin(187.2, 3.5); coinArc(176, 185, 1.2, 1.0, 5);
+  for (const [x0, x1, y] of [[126.5, 129.5, 3.8], [132.5, 135.5, 4.4], [138.5, 141.5, 4.2], [145, 148, 5.0], [151, 154, 4.3], [157, 160, 4.4]]) { coinArc(M1(x0), M1(x1), y, 1.2, 3); coinArc(x0 + 209, x1 + 209, y + 0.6, 1.2, 3); }
+  coinArc(M1(168), M1(172), 6.8, 0.6, 4); coinArc(M1(176), M1(180), 11, 1.2, 3); coinArc(377, 381, 6.8, 0.6, 4); coinArc(385, 389, 11, 1.2, 3);
+  coinArc(M1(243), M1(254), 5.2, 1.5, 6); coinArc(M1(264), M1(278), 5.2, 1.5, 7); coinArc(489, 500, 5.2, 1.5, 6); coinArc(510, 524, 5.2, 1.5, 7);
+  coinArc(538, 542, 9, 0.6, 3); coinArc(552, 556, 9, 0.6, 3);
   for (const c of staticCoins) spawnCoin(c.x, c.y, 3, true);
   // checkpoints
-  for (const [x, y] of [[2, 0], [74, 2.5], [162, 2.5], [200.5, 4], [237.5, 4], [327, 4]]) checkpoint(x, y);
+  for (const [x, y] of [[2, 0], [74, 2.5], [162, 2.5], [200.5, 4], [237.5, 4], [327, 4]]) checkpoint(M1(x), y);
+  for (const [x, y] of [[178, 0], [307, 2.5], [409, 4], [483, 4], [659, 4]]) checkpoint(x, y);
   // loja
   for (const r of LV.relics) buildPedestal(r);
   trimCaps(); flushInstances(world);
@@ -7098,10 +7340,22 @@ function spawnEnemies() {
 const DEFEATED = new Set();
 
 const LV1 = {
-  build: buildLevel1, relics: RELICS1, prompts: PROMPTS1, start: [-4, 0], fountainX: 225, exitX: 392, exitY: 4, next: 2, camFloor: camFloor1,
-  enemies: [['grunt', 54, 0, [48, 62]], ['grunt', 82, 2.5, [76, 90]], ['archer', 93, 2.5], ['grunt', 112, 2.5, [104, 118]], ['archer', 166.5, 2.5], ['grunt', 186, 10, [178, 194]], ['grunt', 259, 4, [257, 261]], ['brute', 271, 4, [266, 276]]],
-  arena: { x0: 287, x1: 318, y: 4, center: 301, patrol: [282, 320], waves: [[['grunt', 298, 4], ['grunt', 313, 4], ['archer', 294, 8]], [['brute', 309, 4], ['grunt', 289, 4], ['archer', 308, 8], ['grunt', 316, 4]]] },
-  boss: { make: () => new Boss(366, 4), trigger: 343, range: [336, 379], camX: 357.5, camY: 7.6, name: 'Gorvak, o Inquebrável', card: ['GORVAK', 'o Inquebrável · General da Horda Rubra'] },
+  build: buildLevel1, relics: RELICS1, prompts: [...PROMPTS1.map((p) => ({ ...p, x0: M1(p.x0), x1: M1(p.x0) + (p.x1 - p.x0) })), { x0: 142, x1: 150, html: 'Vão largo: <b>ESPAÇO</b> no ar = <em>pulo duplo</em> e depois <b>S</b> = <em>esquiva no ar</em>' }], start: [-4, 0], fountainX: M1(225), exitX: M1(392), camMaxX: M1(390), exitY: 4, next: 2, camFloor: camFloor1,
+  enemies: [
+    ...[['grunt', 54, 0, [48, 62]], ['grunt', 82, 2.5, [76, 90]], ['archer', 93, 2.5], ['grunt', 112, 2.5, [104, 118]], ['archer', 166.5, 2.5], ['grunt', 186, 10, [178, 194]], ['grunt', 259, 4, [257, 261]], ['brute', 271, 4, [266, 276]]].map(([t, x, y, p]) => [t, M1(x), y, p && p.map(M1)]),
+    // porto estendido
+    ['grunt', 120, 0, [111, 127]], ['archer', 140.4, 2.6], ['grunt', 145, 0, [133, 149]], ['grunt', 180, 0, [176, 185]], ['archer', 187.2, 2.6], ['brute', 198, 2.5, [193, 203]], ['archer', 201, 2.5],
+    // muralhas II
+    ['grunt', 321, 2.5, [313, 328]], ['archer', 324.5, 2.5], ['archer', 375.5, 2.5], ['grunt', 391, 10, [386, 404]],
+    // rua do bazar
+    ['grunt', 418, 4, [410, 426]], ['grunt', 432, 4, [427, 440]],
+    // cisterna I
+    ['grunt', 505, 4, [503, 507]], ['grunt', 532, 4, [528, 540]], ['archer', 540, 8], ['brute', 552, 4, [545, 562]], ['archer', 554, 8],
+    // pátio estendido
+    ['grunt', 668, 4, [660, 676]], ['archer', 684, 4], ['brute', 690, 4, [682, 695]],
+  ],
+  arena: { x0: M1(287), x1: M1(318), y: 4, center: M1(301), patrol: [M1(282), M1(320)], waves: [[['grunt', M1(298), 4], ['grunt', M1(313), 4], ['archer', M1(294), 8]], [['brute', M1(309), 4], ['grunt', M1(289), 4], ['archer', M1(308), 8], ['grunt', M1(316), 4]]] },
+  boss: { make: () => new Boss(M1(366), 4, [M1(337.5), M1(377.5)]), trigger: M1(343), range: [M1(336), M1(379)], camX: M1(357.5), camY: 7.6, name: 'Gorvak, o Inquebrável', card: ['GORVAK', 'o Inquebrável · General da Horda Rubra'] },
   texts: { l1: 'FASE I · A QUEDA DO PORTO', win1: 'FASE I CONCLUÍDA', win2: 'O PORTO É SEU', winPress: 'ENTER PARA A FASE II' },
 };
 let ALL_RELICS = [];
@@ -7116,11 +7370,11 @@ function applyLevelTexts() {
 // ---------------------------------------------------------------- loja de medalhões
 function drawRelicIcon(g, S, r) { drawRelicArt(g, S, r); }
 function buildPedestal(r) {
-  const x = r.x, y = r.y || 4;
-  part(world, GEO.cyl, MAT.bazarTop, [x, y + 0.4, 0], [0.55, 0.8, 0.55]);
-  part(world, GEO.cyl, MAT.bazar, [x, y + 1.0, 0], [0.35, 0.6, 0.35]);
-  const em = brazier(x, y + 1.25, 0, 'green', 0.85);
-  const g = new THREE.Group(); g.position.set(x, y + 3.4, 0.4); world.add(g);
+  const x = r.x, y = r.y || 4, PZ = -1.35;   // pedestal atrás da linha do jogador (ele passa na frente)
+  part(world, GEO.cyl, MAT.bazarTop, [x, y + 0.4, PZ], [0.55, 0.8, 0.55]);
+  part(world, GEO.cyl, MAT.bazar, [x, y + 1.0, PZ], [0.35, 0.6, 0.35]);
+  const em = brazier(x, y + 1.25, PZ, 'green', 0.85);
+  const g = new THREE.Group(); g.position.set(x, y + 3.4, PZ + 0.4); world.add(g);
   // medalhão pintado (mesma arte do HUD e do cartão) + raios de luz girando atrás
   const cv = document.createElement('canvas'); cv.width = cv.height = 512; drawRelicArt(cv.getContext('2d'), 512, r);
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
@@ -7129,9 +7383,9 @@ function buildPedestal(r) {
   const rays = new THREE.Mesh(GEO.plane, new THREE.MeshBasicMaterial({ map: relicRaysTex(), color: r.color, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
   rays.scale.set(5.2, 5.2, 1); rays.position.z = -0.05; rays.layers.set(LAYER_FX); g.add(rays);
   const rays2 = rays.clone(); rays2.material = rays.material.clone(); rays2.material.color.set('#fff2c0'); rays2.material.opacity = 0.35; rays2.scale.set(3.2, 3.2, 1); g.add(rays2);
-  const glow = glowSprite(x, y + 3.4, 0.6, r.color, 3.2, 0.5);
+  const glow = glowSprite(x, y + 3.4, PZ + 0.6, r.color, 3.2, 0.5);
   const beamM = new THREE.Mesh(GEO.plane, new THREE.MeshBasicMaterial({ map: TX.shaft, color: '#fff2b0', transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
-  beamM.scale.set(0.9, 6, 1); beamM.rotation.z = Math.PI; beamM.position.set(x, y + 4.3, 0.3); beamM.layers.set(LAYER_FX); world.add(beamM);
+  beamM.scale.set(0.9, 6, 1); beamM.rotation.z = Math.PI; beamM.position.set(x, y + 4.3, PZ + 0.3); beamM.layers.set(LAYER_FX); world.add(beamM);
   SHOP.push({ r, g, em, glow, beamM, rays, rays2, bought: false, x, y });
 }
 const ttEl = $('tooltip'), ttIco = $('ttIco').getContext('2d');
@@ -7419,7 +7673,11 @@ function resetBoss() {
 // ---------------------------------------------------------------- câmera
 const CAM = { x: 0, y: 3, z: 22, tz: 22, look: 2 };
 const _ldir = new THREE.Vector3(-16, 31, 24).normalize(), _lr = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), _ldir).normalize(), _lu = new THREE.Vector3().crossVectors(_ldir, _lr), _lp = new THREE.Vector3();
-function camFloor1(x) { if (x < 119) return 1.4; if (x < 161) return 2.0; if (x < 197) return 3.6; if (x < 241) return 5.2; if (x < 281) return 5.0; return 5.3; }
+function camFloor1o(x) { if (x < 119) return 1.4; if (x < 161) return 2.0; if (x < 197) return 3.6; if (x < 241) return 5.2; if (x < 281) return 5.0; return 5.3; }
+function camFloor1(x) {   // layout novo: trechos originais usam a curva original; trechos novos têm a sua
+  if (x < 96) return camFloor1o(x); if (x < 204) return 1.4; if (x < 305) return camFloor1o(x - 108); if (x < 406) return camFloor1o(x - 209);
+  if (x < 480) return 5.2; if (x < 568) return 5.0; if (x < 656) return camFloor1o(x - 334); if (x < 696) return 5.3; return camFloor1o(x - 374);
+}
 function camFloor(x) { return LV.camFloor(x); }
 function updateCamera(dt, snap = false) {
   const P = player;
@@ -7682,7 +7940,7 @@ function init() {
   resize();
   LV = [null, LV1, LV2, LV3, LV4, LV5, LV6][LEVEL]; ALL_RELICS = RELICS1.concat(RELICS2, RELICS3, RELICS4, RELICS5, RELICS6);
   if (LV.zones) setZones(LV.zones);
-  LV.build();
+  LEDGE_Q = []; BANNER_Q = []; LV.build(); finalizeLedges(); finalizeBanners();
   player = new Player(); player.reset(LV.start[0], LV.start[1]); player.ctrl = false;
   if (LEVEL > 1) { const sv = loadSave(); if (sv) { player.coins = sv.coins || 0; player.maxHp = sv.maxHp || 100; player.hp = player.maxHp; buildState();
     if (sv.equip) { player.slots = sv.slots || 3; player.equip = sv.equip.slice(0, SLOT_MAX); while (player.equip.length < SLOT_MAX) player.equip.push(null); player.stash = sv.stash || []; }

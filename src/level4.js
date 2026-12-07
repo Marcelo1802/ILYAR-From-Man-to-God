@@ -527,7 +527,7 @@ function decorL4B() {
   for (let x = 112; x < 200; x += rr(6, 10)) { const h = rr(20, 34), w = rr(6, 10); const m = new THREE.Mesh(boxGeoUV(w, h, 6, 4), MAT.rock); m.position.set(x, -16 + h / 2, rr(-26, -16)); m.receiveShadow = true; world.add(m); part(world, GEO.box, MAT.snowW, [x, -16 + h + 0.2, m.position.z], [w + 0.3, 0.5, 6.3]); }
   for (let i = 0; i < 6; i++) { const x = rr(118, 190); const ky = rr(12, 16); inst('cchainW', GEO.box, MAT.inst, [x, ky - 0.4, -6], null, [0.45, 0.5, 0.45], '#3a3440'); for (let k = 0; 44 - k * 0.35 > ky; k++) inst('cchain', GEO.chain, MAT.inst, [x, 44 - k * 0.35, -6], [0, k % 2 ? Math.PI / 2 : 0, 0], 0.17, '#4a4450'); }
   for (const [x, y] of [[115, 3], [143, 4], [165, 4], [190, 5]]) brazier(x, y, -2, 'fire');
-  banner(150, 9, -2.8, 1.4, 3.6, MAT.clothB); pole(150, 4, -2.8, 5); banner(158, 9, -2.8, 1.4, 3.6, MAT.clothR); pole(158, 4, -2.8, 5);
+  banner(150, 9, -2.8, 1.4, 3.6, MAT.clothB, 1, true); pole(150, 4, -2.8, 5); banner(158, 9, -2.8, 1.4, 3.6, MAT.clothR, 1, true); pole(158, 4, -2.8, 5);
   // mosteiro
   const back = new THREE.Mesh(boxGeoUV(24, 18, 1, 4), MAT.wood); back.position.set(206, 13, -6); world.add(back);
   for (let x = 198; x <= 214; x += 4) { part(world, GEO.box, MAT.woodDark, [x, 11, -4], [0.5, 12, 0.5]); }

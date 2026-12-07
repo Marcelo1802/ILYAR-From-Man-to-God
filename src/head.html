@@ -281,8 +281,8 @@ body.buildOpen #zoneName,body.buildOpen #prompt,body.buildOpen #interact,body.bu
   background:linear-gradient(180deg,#fff6de,#f2c870 48%,#a8601c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #2a0806) drop-shadow(0 0 26px rgba(255,150,60,.25))}
 .bSub{margin-top:6px;font-size:15px;letter-spacing:2px;color:#d8c4a0}.bSub b{color:#ffd27a}
 .bSub .cico,.lp .cico{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;background:radial-gradient(circle at 35% 35%,#fff3a8,#f0b838 55%,#a06a10);box-shadow:0 0 0 1.5px #3a2008}
-.bMain{position:relative;flex:1;display:flex;gap:4vw;align-items:center;justify-content:center;width:100%;padding:0 4vw 8vh}
-.bLeft{display:flex;flex-direction:column;align-items:center;gap:1.6vh;min-width:0}
+.bMain{position:relative;flex:1;display:flex;gap:2.6vw;align-items:center;justify-content:center;width:100%;padding:0 4vw 8vh}
+.bLeft{display:flex;flex-direction:column;align-items:center;gap:1.6vh;min-width:0;width:min(940px,60vw)}
 .bLbl{display:flex;align-items:center;gap:14px;width:100%;font-size:13px;letter-spacing:6px;text-transform:uppercase;color:#c99a5a}
 .bLbl i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(217,166,74,.7))}.bLbl i:last-child{background:linear-gradient(90deg,rgba(217,166,74,.7),transparent)}
 .bLbl em{font-style:normal;color:#ffd27a}
@@ -307,14 +307,33 @@ body.buildOpen #zoneName,body.buildOpen #prompt,body.buildOpen #interact,body.bu
 .sock.target:not(.sel)::after{border:2px dashed rgba(255,210,120,.6);animation:spin 6s linear infinite}
 @keyframes sockP{50%{box-shadow:0 0 34px rgba(255,210,120,.95),inset 0 0 18px rgba(255,210,120,.5)}}
 @keyframes spin{to{transform:rotate(360deg)}}
-.bStash{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;max-width:min(760px,58vw);min-height:96px;padding:8px}
-.bEmpty{max-width:460px;text-align:center;font-style:italic;color:rgba(230,210,180,.55);font-size:15px;line-height:1.5;padding:18px 0}
-.mini{--rc:#c9a25a;position:relative;width:clamp(64px,10.5vh,96px);aspect-ratio:1;border-radius:50%;cursor:pointer;transition:transform .15s;
+.bAltar{position:relative;padding:6px 26px 4px;margin-bottom:6px}
+.bAltar::before{content:'';position:absolute;left:0;right:0;top:50%;height:10px;transform:translateY(-70%);border-radius:5px;
+  background:linear-gradient(180deg,#f4d68a,#9a6420 45%,#5a3410);box-shadow:0 0 0 2px #1a0c10,0 6px 14px rgba(0,0,0,.6)}
+.bAltar::after{content:'';position:absolute;left:-10px;right:-10px;top:50%;height:2px;transform:translateY(9px);background:linear-gradient(90deg,transparent,rgba(255,210,120,.4),transparent)}
+.bSlots{position:relative;display:flex;gap:clamp(14px,2vw,30px);padding:14px 10px 30px}
+.codex{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,.8vw,12px);padding:10px 0 0;width:100%;align-self:stretch}
+.cxCol{--cc:#c9a25a;position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1vh,12px);padding:44px 4px 12px;border-radius:10px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--cc) 18%,rgba(20,10,16,.85)),rgba(12,6,12,.75));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc) 45%,transparent),0 8px 18px rgba(0,0,0,.45)}
+.cxCol.fut{filter:saturate(.35) brightness(.8)}.cxCol.seal{--cc:#6a6078;filter:brightness(.75)}
+.cxRow{display:flex;gap:clamp(5px,.6vw,9px);justify-content:center;padding:0 4px;width:100%}
+.cxRow .mini{width:auto;flex:1 1 0;min-width:0;max-width:58px}
+.cxCol .cxH{position:absolute;top:6px;left:0;right:0;text-align:center;line-height:1.1}
+.cxCol .cxN{font-size:14px;font-weight:900;letter-spacing:3px;color:#ffd27a;text-shadow:0 2px 0 #1a0408}
+.cxCol .cxR{font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;color:rgba(240,220,190,.62);padding:2px 4px 0;line-height:1.25;min-height:2.5em}
+.cxCol.cur{box-shadow:inset 0 0 0 1.5px #ffd27a,0 0 18px rgba(255,200,100,.25),0 8px 18px rgba(0,0,0,.45)}
+.mini{--rc:#c9a25a;position:relative;width:clamp(40px,6.2vh,60px);aspect-ratio:1;border-radius:50%;cursor:pointer;transition:transform .15s;
   background:radial-gradient(circle,#140a12 58%,#6a4a20 60%,#2a1a10 72%);box-shadow:0 0 0 2px #1a0c10,0 6px 12px rgba(0,0,0,.6)}
 .mini canvas{position:absolute;left:-10%;top:-10%;width:120%;height:120%}
-.mini.sel{transform:scale(1.12)}.mini.sel::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid #ffe7a0;box-shadow:0 0 20px var(--rc)}
-.mini.pend::before{content:'NOVO';position:absolute;left:50%;top:-14px;transform:translateX(-50%);font:bold 10px Arial;letter-spacing:2px;color:#1a0c10;background:#ffd27a;padding:1px 6px;border-radius:3px;z-index:2}
-.bDetail{--rc:#c9a25a;--rd:#2a1a10;position:relative;width:min(400px,32vw);flex:none;margin-top:60px;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
+.mini.lockd{background:radial-gradient(circle,#0c070c 58%,#2a2028 60%,#141016 72%);cursor:default}
+.mini.lockd canvas{opacity:.9}
+.mini.eq::before{content:attr(data-s);position:absolute;right:-6px;bottom:-4px;z-index:2;min-width:17px;height:17px;padding:0 3px;border-radius:9px;font:bold 10px Georgia,serif;line-height:17px;text-align:center;color:#1a0c10;
+  background:linear-gradient(180deg,#fff0b8,#d8a040);box-shadow:0 0 0 2px #1a0c10}
+.mini.sel{transform:scale(1.14)}.mini.sel::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid #ffe7a0;box-shadow:0 0 20px var(--rc)}
+.mini.lockd.sel::after{border-color:rgba(200,190,210,.7);box-shadow:0 0 14px rgba(160,150,190,.5)}
+.mini.pend::before{content:'NOVO';position:absolute;left:50%;top:-14px;right:auto;bottom:auto;transform:translateX(-50%);font:bold 10px Arial;letter-spacing:2px;color:#1a0c10;background:#ffd27a;padding:1px 6px;border-radius:3px;z-index:2;height:auto;line-height:normal}
+.mini.new:not(.eq)::before{content:'';position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#ffd27a;box-shadow:0 0 8px #ffd27a,0 0 0 2px #1a0c10;z-index:2}
+.bDetail{--rc:#c9a25a;--rd:#2a1a10;position:relative;width:min(360px,27vw);flex:none;margin-top:60px;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
 #bIco{position:absolute;left:50%;top:-118px;width:200px;height:200px;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
 .bdHead{position:relative;padding:90px 22px 14px;text-align:center;border:2px solid #e8c860;border-bottom:0;border-radius:8px 8px 0 0;overflow:hidden;
   background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 55%,var(--rd)),var(--rd))}
@@ -329,7 +348,7 @@ body.buildOpen #zoneName,body.buildOpen #prompt,body.buildOpen #interact,body.bu
   background:linear-gradient(90deg,transparent,rgba(170,24,30,.85) 15%,rgba(170,24,30,.85) 85%,transparent);text-shadow:0 2px 0 #1a0408}
 .bAct.off{opacity:.4;cursor:default}
 .bMsg{margin-top:8px;text-align:center;font-size:13px;color:#9fe0a0;opacity:0;transition:opacity .2s;min-height:16px}.bMsg.on{opacity:1}.bMsg.bad{color:#ff8a7a}
-.bDetail.blank #bIco{display:none}.bDetail.blank .bdHead{padding-top:26px}
+.bDetail.blank #bIco{display:none}.bDetail.unk .bdHead{background:linear-gradient(180deg,#3a3040,#16101c)}.bDetail.unk .bdHead .rr{background:#9a90a8}.bDetail.blank .bdHead{padding-top:26px}
 .bFoot{position:absolute;bottom:2.4vh;left:0;right:0;display:flex;justify-content:center;gap:28px;font-size:13px;letter-spacing:1px;color:rgba(230,210,180,.6)}
 .bFoot .key{font-size:11px;margin:0 2px}
 @media (max-height:760px){.bdBody{min-height:130px}#bDesc{font-size:14.5px}.bdHead .nm{font-size:23px}#bIco{width:160px;height:160px;top:-92px}.bdHead{padding-top:72px}}
@@ -425,9 +444,9 @@ body.buildOpen #zoneName,body.buildOpen #prompt,body.buildOpen #interact,body.bu
     <div class="bMain">
       <div class="bLeft">
         <div class="bLbl"><i></i><span>Espaços de poder</span><i></i></div>
-        <div class="bSlots" id="bSlots"></div>
-        <div class="bLbl"><i></i><span>Coleção <em id="bColN"></em></span><i></i></div>
-        <div class="bStash" id="bStash"></div>
+        <div class="bAltar"><div class="bSlots" id="bSlots"></div></div>
+        <div class="bLbl"><i></i><span>Medalhões de Erezar <em id="bColN"></em></span><i></i></div>
+        <div class="codex" id="bCodex"></div>
       </div>
       <div class="bDetail" id="bDetail">
         <canvas id="bIco" width="360" height="360"></canvas>
@@ -435,7 +454,7 @@ body.buildOpen #zoneName,body.buildOpen #prompt,body.buildOpen #interact,body.bu
         <div class="bdBody"><div id="bDesc"></div><div class="bAct" id="bAct"></div><div class="bMsg" id="bMsg"></div></div>
       </div>
     </div>
-    <div class="bFoot"><span><span class="key">◀</span><span class="key">▶</span> navegar</span><span><span class="key">▲</span><span class="key">▼</span> espaços / coleção</span><span><span class="key">ENTER</span> equipar · remover · trocar</span><span><span class="key">B</span> ou <span class="key">ESC</span> fechar</span></div>
+    <div class="bFoot"><span><span class="key">◀</span><span class="key">▶</span><span class="key">▲</span><span class="key">▼</span> navegar</span><span><span class="key">ENTER</span> equipar · remover · trocar</span><span><span class="key">B</span> ou <span class="key">ESC</span> fechar</span></div>
   </div>
   <div id="fade"></div>
   <div id="loading">CARREGANDO…</div>

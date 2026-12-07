@@ -8,9 +8,9 @@ let lastCheckpoint = null, maxZone = -1, curPrompt = '';
 const SHOP = [], ARENA = { state: 'idle', wave: 0, alive: 0, done: false, queue: [], t: 0, gates: [] };
 let bossGate = null, exitGate = null, CINE = null;
 const RELICS1 = [
-  { id: 'chamas', name: 'Chamas Cortantes', rar: 'Corrompido (Refinado)', desc: 'O ataque especial também lança <em>adagas flamejantes</em>.', price: 140, color: '#ff7a2a', x: 207 },
-  { id: 'sede', name: 'Sede da Lâmina', rar: 'Raro', desc: 'Cada golpe que acerta um inimigo <em>restaura 2 de vida</em>.', price: 110, color: '#ff2a4a', x: 211 },
-  { id: 'vento', name: 'Rastro do Vento', rar: 'Incomum', desc: 'Sua esquiva deixa um <em>corte de vento</em> que fere os inimigos no caminho.', price: 90, color: '#3af0c0', x: 215 },
+  { id: 'chamas', name: 'Chamas Cortantes', rar: 'Corrompido (Refinado)', desc: 'O ataque especial também lança <em>adagas flamejantes</em>.', price: 140, color: '#ff7a2a', x: 453 },
+  { id: 'sede', name: 'Sede da Lâmina', rar: 'Raro', desc: 'Cada golpe que acerta um inimigo <em>restaura 2 de vida</em>.', price: 110, color: '#ff2a4a', x: 457 },
+  { id: 'vento', name: 'Rastro do Vento', rar: 'Incomum', desc: 'Sua esquiva deixa um <em>corte de vento</em> que fere os inimigos no caminho.', price: 90, color: '#3af0c0', x: 461 },
 ];
 const PROMPTS1 = [
   { x0: -12, x1: 9, html: '<b>A</b><b>D</b> mover &nbsp;·&nbsp; <b>ESPAÇO</b> pular · no ar, <b>ESPAÇO</b> de novo = <em>pulo duplo</em>' },
@@ -31,9 +31,40 @@ function loadSave() { try { return JSON.parse(localStorage.getItem('lamina_save'
 function writeSave(o) { try { localStorage.setItem('lamina_save', JSON.stringify(o)); } catch (e) { } }
 function gotoLevel(n, go) { const u = location.href.split('?')[0].split('#')[0]; const q = []; if (n !== 1) q.push('fase=' + n); if (go) q.push('go=1'); location.href = u + (q.length ? '?' + q.join('&') : ''); }
 // ---------------------------------------------------------------- construção
+// Fase I com o dobro do tamanho: cada trecho original é construído deslocado (withOffset) e entre eles
+// entram trechos novos. M1() converte uma coordenada do layout original para o layout novo.
+//   0–96 porto · 96–204 porto estendido (novo) · 204–305 muralhas · 305–406 muralhas II (novo)
+//   406–443 rua do bazar (novo) · 443–480 refúgio · 480–568 cisterna I (novo) · 568–656 cisterna + arena
+//   656–696 pátio estendido (novo) · 696–794 pátio do general + chefe
+function M1(x) { return x < 96 ? x : x < 197 ? x + 108 : x < 234 ? x + 246 : x < 322 ? x + 334 : x + 374; }
+function zone2Terrain(variant) {   // muralhas: fosso de espinhos com blocos e plataformas que desmoronam
+  addSolid(96, -14, 120, 2.5, 'sand');
+  addSolid(120, -14, 160, -3, 'sand', { chips: false }); addSpikes(120, 160, -3);
+  if (!variant) {
+    addSolid(123, 0, 126.5, 2.5, 'block'); addSolid(129.5, 1.5, 132.5, 3.5, 'crumble'); addSolid(135.5, 1.0, 138.5, 3.0, 'crumble');
+    addSolid(141.5, 1.8, 145, 4, 'block'); addSolid(148, 1.2, 151, 3.2, 'crumble'); addSolid(154, 1.5, 157, 3.6, 'crumble');
+  } else {
+    addSolid(123, 0.4, 126, 2.9, 'block'); addSolid(129.5, 2.2, 132, 4.2, 'crumble'); addSolid(135.5, 2.8, 138.5, 4.8, 'block');
+    addSolid(142, 1.6, 144.5, 3.6, 'crumble'); addSolid(148, 2.4, 150.5, 4.4, 'crumble'); addSolid(153.5, 1.4, 157, 3.4, 'block');
+  }
+  addSolid(160, -14, 175, 2.5, 'sand');
+  addSolid(167.5, 5.6, 172.6, 6.0, 'ledge', { oneway: false });
+  addSolid(175, -14, 197, 10, 'sand');
+}
+function cisternTerrain(arena, o = {}) {   // cisterna: pontes sobre espinhos e plataformas de madeira
+  if (!o.skipFirst) addSolid(234, -14, 241, 4, 'dark');
+  addSolid(241, 3.6, 256, 4, 'bridge', { oneway: false });
+  addSolid(241, -14, 256, -5, 'dark', { chips: false }); addSpikes(241, 256, -5);
+  addSolid(256, -14, 262, 4, 'dark');
+  addSolid(262, 3.6, 280, 4, 'bridge', { oneway: false });
+  addSolid(262, -14, 280, -5, 'dark', { chips: false }); addSpikes(262, 280, -5);
+  addSolid(280, -14, o.endX || 322, 4, 'dark');
+  addSolid(291, 7.6, 297, 8, 'ledge', { oneway: false }); addSolid(305, 7.6, 311, 8, 'ledge', { oneway: false });
+  if (arena) ARENA.gates = [addGate(281.2, 4, 16, 'dark'), addGate(321, 4, 16, 'dark')];
+}
 function buildLevel1() {
   initMaterials();
-  // ZONA 1 — Porto em Chamas
+  // ---------- ZONA 1 — Porto em Chamas (original, 0–96)
   addSolid(-40, -14, -12, 26, 'quay');
   addSolid(-12, -14, 10, 0, 'quay');
   addSolid(10, -0.4, 40, 0, 'dock');
@@ -41,50 +72,56 @@ function buildLevel1() {
   addSolid(27.8, 0, 29.2, 1.4, 'crate'); addSolid(28.0, 1.4, 29.2, 2.6, 'crate');
   addSolid(44.5, -0.4, 68, 0, 'dock');
   addSolid(65.6, 0, 67.0, 1.3, 'crate');
-  addSolid(68, -14, 96, 2.5, 'quay');
+  addSolid(68, -14, 110, 2.5, 'quay');   // cais elevado contínuo até o porto estendido
   hazards.push({ x0: 9, y0: -40, x1: 69, y1: -1.75, kind: 'water', dmg: 15 });
-  // ZONA 2 — Muralhas de Arenito
-  addSolid(96, -14, 120, 2.5, 'sand');
-  addSolid(120, -14, 160, -3, 'sand', { chips: false }); addSpikes(120, 160, -3);
-  addSolid(123, 0, 126.5, 2.5, 'block');
-  addSolid(129.5, 1.5, 132.5, 3.5, 'crumble');
-  addSolid(135.5, 1.0, 138.5, 3.0, 'crumble');
-  addSolid(141.5, 1.8, 145, 4, 'block');
-  addSolid(148, 1.2, 151, 3.2, 'crumble');
-  addSolid(154, 1.5, 157, 3.6, 'crumble');
-  addSolid(160, -14, 175, 2.5, 'sand');
-  addSolid(167.5, 5.6, 172.6, 6.0, 'ledge', { oneway: false });
-  addSolid(175, -14, 197, 10, 'sand');
-  // ZONA 3 — Bazar
-  addSolid(197, -14, 234, 4, 'bazar');
-  // ZONA 4 — Cisterna
-  addSolid(234, -14, 241, 4, 'dark');
-  addSolid(241, 3.6, 256, 4, 'bridge', { oneway: false });
-  addSolid(241, -14, 256, -5, 'dark', { chips: false }); addSpikes(241, 256, -5);
-  addSolid(256, -14, 262, 4, 'dark');
-  addSolid(262, 3.6, 280, 4, 'bridge', { oneway: false });
-  addSolid(262, -14, 280, -5, 'dark', { chips: false }); addSpikes(262, 280, -5);
-  addSolid(280, -14, 322, 4, 'dark');
-  addSolid(291, 7.6, 297, 8, 'ledge', { oneway: false }); addSolid(305, 7.6, 311, 8, 'ledge', { oneway: false });
-  ARENA.gates = [addGate(281.2, 4, 16, 'dark'), addGate(321, 4, 16, 'dark')];
-  // ZONA 5 — Pátio do General
-  addSolid(322, -14, 378, 4, 'purple');
-  bossGate = addGate(337.5, 4, 18, 'purple'); exitGate = addGate(377.5, 4, 18, 'purple'); setGateSilent(exitGate, true);
-  addSolid(378, -14, 398, 4, 'purple');
-  addSolid(398, -14, 420, 30, 'purple');
+  decorZone1();
+  // ---------- PORTO ESTENDIDO (novo, 96–204): cais dos mercadores sobre a água
+  addSolid(110, -0.4, 128, 0, 'dock'); addSolid(114.6, 0, 116, 1.3, 'crate');
+  addSolid(132, -0.4, 150, 0, 'dock'); addSolid(139.6, 0, 141, 1.4, 'crate'); addSolid(139.8, 1.4, 141, 2.6, 'crate');
+  // vão largo (13,5): só passa com pulo duplo + esquiva no ar → tablado pequeno → pulo simples até a doca
+  addSolid(163.5, -0.4, 167, 0, 'dock');
+  addSolid(170.5, -0.4, 192, 0, 'dock'); addSolid(173.2, 0, 174.6, 1.3, 'crate'); addSolid(186.4, 0, 187.8, 1.4, 'crate'); addSolid(186.6, 1.4, 187.8, 2.6, 'crate');
+  addSolid(192, -14, 204, 2.5, 'quay');
+  hazards.push({ x0: 109, y0: -40, x1: 193, y1: -1.75, kind: 'water', dmg: 15 });
+  decorHarborExt();
+  // ---------- ZONA 2 — Muralhas de Arenito (original, 204–305)
+  withOffset(108, () => { zone2Terrain(false); decorZone2(); });
+  // ---------- MURALHAS II (novo, 305–406): o mesmo paredão, com outro arranjo de blocos
+  withOffset(209, () => { zone2Terrain(true); decorZone2(); }, -0.06);
+  // ---------- RUA DO BAZAR (novo, 406–443)
+  addSolid(406, -14, 480, 4, 'bazar');   // rua + refúgio num piso só (sem emenda)
+  decorBazarStreet();
+  // ---------- ZONA 3 — Bazar / refúgio (original, 443–480)
+  withOffset(246, () => { decorZone3(); });
+  // ---------- CISTERNA I (novo, 480–568): pontes e plataformas, sem arena
+  withOffset(246, () => { cisternTerrain(false, { endX: 329 }); decorZone4(); }, -0.06);   // o último piso já cobre a entrada da cisterna original
+  // ---------- ZONA 4 — Cisterna + arena (original, 568–656)
+  withOffset(334, () => { cisternTerrain(true, { skipFirst: true }); decorZone4(); });
+  // ---------- PÁTIO ESTENDIDO (novo, 656–696)
+  decorCourtyardExt();
+  // ---------- ZONA 5 — Pátio do General (original, 696–794)
+  withOffset(374, () => {
+    addSolid(282, -14, 378, 4, 'purple');   // começa já no pátio estendido (656): piso contínuo
+    bossGate = addGate(337.5, 4, 18, 'purple'); exitGate = addGate(377.5, 4, 18, 'purple'); setGateSilent(exitGate, true);
+    addSolid(378, -14, 398, 4, 'purple');
+    addSolid(398, -14, 420, 30, 'purple');
+    exitDoor = decorZone5();
+  });
 
-  decorZone1(); decorZone2(); decorZone3(); decorZone4(); exitDoor = decorZone5();
-
-  // potes, baú, moedas soltas
-  for (const [x, y] of [[23, 0], [36, 0], [49, 0], [61, 0], [77, 2.5], [90, 2.5], [104, 2.5], [116, 2.5], [163, 2.5], [181, 10], [195, 10], [238, 4], [259, 4], [284, 4], [318, 4], [326, 4]]) pot(x, y);
-  chest(192.5, 10);
+  // potes, baú, moedas soltas (coordenadas originais convertidas + trechos novos)
+  for (const [x, y] of [[23, 0], [36, 0], [49, 0], [61, 0], [77, 2.5], [90, 2.5], [104, 2.5], [116, 2.5], [163, 2.5], [181, 10], [195, 10], [238, 4], [259, 4], [284, 4], [318, 4], [326, 4]]) pot(M1(x), y);
+  for (const [x, y] of [[100, 2.5], [118, 0], [136, 0], [171.3, 0], [181, 0], [190, 0], [197, 2.5], [313, 2.5], [372, 2.5], [394, 10], [410, 4], [439, 4], [484, 4], [505, 4], [530, 4], [563, 4], [662, 4], [691, 4]]) pot(x, y);
+  chest(M1(192.5), 10); chest(201, 2.5); chest(401, 10);
   coinArc(40.2, 44.3, 0.8, 2.3, 5); staticCoin(17.3, 2.3); staticCoin(28.6, 3.5); staticCoin(66.3, 2.2);
-  for (const [x0, x1, y] of [[126.5, 129.5, 3.8], [132.5, 135.5, 4.4], [138.5, 141.5, 4.2], [145, 148, 5.0], [151, 154, 4.3], [157, 160, 4.4]]) coinArc(x0, x1, y, 1.2, 3);
-  coinArc(168, 172, 6.8, 0.6, 4); coinArc(176, 180, 11, 1.2, 3);
-  coinArc(243, 254, 5.2, 1.5, 6); coinArc(264, 278, 5.2, 1.5, 7);
+  coinArc(128.2, 131.8, 0.8, 2.3, 4); coinArc(151, 162.5, 2.2, 3.4, 7); coinArc(167.3, 170.2, 0.8, 2.0, 3); staticCoin(115.3, 2.2); staticCoin(140.4, 3.5); staticCoin(173.9, 2.2); staticCoin(187.2, 3.5); coinArc(176, 185, 1.2, 1.0, 5);
+  for (const [x0, x1, y] of [[126.5, 129.5, 3.8], [132.5, 135.5, 4.4], [138.5, 141.5, 4.2], [145, 148, 5.0], [151, 154, 4.3], [157, 160, 4.4]]) { coinArc(M1(x0), M1(x1), y, 1.2, 3); coinArc(x0 + 209, x1 + 209, y + 0.6, 1.2, 3); }
+  coinArc(M1(168), M1(172), 6.8, 0.6, 4); coinArc(M1(176), M1(180), 11, 1.2, 3); coinArc(377, 381, 6.8, 0.6, 4); coinArc(385, 389, 11, 1.2, 3);
+  coinArc(M1(243), M1(254), 5.2, 1.5, 6); coinArc(M1(264), M1(278), 5.2, 1.5, 7); coinArc(489, 500, 5.2, 1.5, 6); coinArc(510, 524, 5.2, 1.5, 7);
+  coinArc(538, 542, 9, 0.6, 3); coinArc(552, 556, 9, 0.6, 3);
   for (const c of staticCoins) spawnCoin(c.x, c.y, 3, true);
   // checkpoints
-  for (const [x, y] of [[2, 0], [74, 2.5], [162, 2.5], [200.5, 4], [237.5, 4], [327, 4]]) checkpoint(x, y);
+  for (const [x, y] of [[2, 0], [74, 2.5], [162, 2.5], [200.5, 4], [237.5, 4], [327, 4]]) checkpoint(M1(x), y);
+  for (const [x, y] of [[178, 0], [307, 2.5], [409, 4], [483, 4], [659, 4]]) checkpoint(x, y);
   // loja
   for (const r of LV.relics) buildPedestal(r);
   trimCaps(); flushInstances(world);
@@ -97,10 +134,22 @@ function spawnEnemies() {
 const DEFEATED = new Set();
 
 const LV1 = {
-  build: buildLevel1, relics: RELICS1, prompts: PROMPTS1, start: [-4, 0], fountainX: 225, exitX: 392, exitY: 4, next: 2, camFloor: camFloor1,
-  enemies: [['grunt', 54, 0, [48, 62]], ['grunt', 82, 2.5, [76, 90]], ['archer', 93, 2.5], ['grunt', 112, 2.5, [104, 118]], ['archer', 166.5, 2.5], ['grunt', 186, 10, [178, 194]], ['grunt', 259, 4, [257, 261]], ['brute', 271, 4, [266, 276]]],
-  arena: { x0: 287, x1: 318, y: 4, center: 301, patrol: [282, 320], waves: [[['grunt', 298, 4], ['grunt', 313, 4], ['archer', 294, 8]], [['brute', 309, 4], ['grunt', 289, 4], ['archer', 308, 8], ['grunt', 316, 4]]] },
-  boss: { make: () => new Boss(366, 4), trigger: 343, range: [336, 379], camX: 357.5, camY: 7.6, name: 'Gorvak, o Inquebrável', card: ['GORVAK', 'o Inquebrável · General da Horda Rubra'] },
+  build: buildLevel1, relics: RELICS1, prompts: [...PROMPTS1.map((p) => ({ ...p, x0: M1(p.x0), x1: M1(p.x0) + (p.x1 - p.x0) })), { x0: 142, x1: 150, html: 'Vão largo: <b>ESPAÇO</b> no ar = <em>pulo duplo</em> e depois <b>S</b> = <em>esquiva no ar</em>' }], start: [-4, 0], fountainX: M1(225), exitX: M1(392), camMaxX: M1(390), exitY: 4, next: 2, camFloor: camFloor1,
+  enemies: [
+    ...[['grunt', 54, 0, [48, 62]], ['grunt', 82, 2.5, [76, 90]], ['archer', 93, 2.5], ['grunt', 112, 2.5, [104, 118]], ['archer', 166.5, 2.5], ['grunt', 186, 10, [178, 194]], ['grunt', 259, 4, [257, 261]], ['brute', 271, 4, [266, 276]]].map(([t, x, y, p]) => [t, M1(x), y, p && p.map(M1)]),
+    // porto estendido
+    ['grunt', 120, 0, [111, 127]], ['archer', 140.4, 2.6], ['grunt', 145, 0, [133, 149]], ['grunt', 180, 0, [176, 185]], ['archer', 187.2, 2.6], ['brute', 198, 2.5, [193, 203]], ['archer', 201, 2.5],
+    // muralhas II
+    ['grunt', 321, 2.5, [313, 328]], ['archer', 324.5, 2.5], ['archer', 375.5, 2.5], ['grunt', 391, 10, [386, 404]],
+    // rua do bazar
+    ['grunt', 418, 4, [410, 426]], ['grunt', 432, 4, [427, 440]],
+    // cisterna I
+    ['grunt', 505, 4, [503, 507]], ['grunt', 532, 4, [528, 540]], ['archer', 540, 8], ['brute', 552, 4, [545, 562]], ['archer', 554, 8],
+    // pátio estendido
+    ['grunt', 668, 4, [660, 676]], ['archer', 684, 4], ['brute', 690, 4, [682, 695]],
+  ],
+  arena: { x0: M1(287), x1: M1(318), y: 4, center: M1(301), patrol: [M1(282), M1(320)], waves: [[['grunt', M1(298), 4], ['grunt', M1(313), 4], ['archer', M1(294), 8]], [['brute', M1(309), 4], ['grunt', M1(289), 4], ['archer', M1(308), 8], ['grunt', M1(316), 4]]] },
+  boss: { make: () => new Boss(M1(366), 4, [M1(337.5), M1(377.5)]), trigger: M1(343), range: [M1(336), M1(379)], camX: M1(357.5), camY: 7.6, name: 'Gorvak, o Inquebrável', card: ['GORVAK', 'o Inquebrável · General da Horda Rubra'] },
   texts: { l1: 'FASE I · A QUEDA DO PORTO', win1: 'FASE I CONCLUÍDA', win2: 'O PORTO É SEU', winPress: 'ENTER PARA A FASE II' },
 };
 let ALL_RELICS = [];
@@ -115,11 +164,11 @@ function applyLevelTexts() {
 // ---------------------------------------------------------------- loja de medalhões
 function drawRelicIcon(g, S, r) { drawRelicArt(g, S, r); }
 function buildPedestal(r) {
-  const x = r.x, y = r.y || 4;
-  part(world, GEO.cyl, MAT.bazarTop, [x, y + 0.4, 0], [0.55, 0.8, 0.55]);
-  part(world, GEO.cyl, MAT.bazar, [x, y + 1.0, 0], [0.35, 0.6, 0.35]);
-  const em = brazier(x, y + 1.25, 0, 'green', 0.85);
-  const g = new THREE.Group(); g.position.set(x, y + 3.4, 0.4); world.add(g);
+  const x = r.x, y = r.y || 4, PZ = -1.35;   // pedestal atrás da linha do jogador (ele passa na frente)
+  part(world, GEO.cyl, MAT.bazarTop, [x, y + 0.4, PZ], [0.55, 0.8, 0.55]);
+  part(world, GEO.cyl, MAT.bazar, [x, y + 1.0, PZ], [0.35, 0.6, 0.35]);
+  const em = brazier(x, y + 1.25, PZ, 'green', 0.85);
+  const g = new THREE.Group(); g.position.set(x, y + 3.4, PZ + 0.4); world.add(g);
   // medalhão pintado (mesma arte do HUD e do cartão) + raios de luz girando atrás
   const cv = document.createElement('canvas'); cv.width = cv.height = 512; drawRelicArt(cv.getContext('2d'), 512, r);
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
@@ -128,9 +177,9 @@ function buildPedestal(r) {
   const rays = new THREE.Mesh(GEO.plane, new THREE.MeshBasicMaterial({ map: relicRaysTex(), color: r.color, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
   rays.scale.set(5.2, 5.2, 1); rays.position.z = -0.05; rays.layers.set(LAYER_FX); g.add(rays);
   const rays2 = rays.clone(); rays2.material = rays.material.clone(); rays2.material.color.set('#fff2c0'); rays2.material.opacity = 0.35; rays2.scale.set(3.2, 3.2, 1); g.add(rays2);
-  const glow = glowSprite(x, y + 3.4, 0.6, r.color, 3.2, 0.5);
+  const glow = glowSprite(x, y + 3.4, PZ + 0.6, r.color, 3.2, 0.5);
   const beamM = new THREE.Mesh(GEO.plane, new THREE.MeshBasicMaterial({ map: TX.shaft, color: '#fff2b0', transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
-  beamM.scale.set(0.9, 6, 1); beamM.rotation.z = Math.PI; beamM.position.set(x, y + 4.3, 0.3); beamM.layers.set(LAYER_FX); world.add(beamM);
+  beamM.scale.set(0.9, 6, 1); beamM.rotation.z = Math.PI; beamM.position.set(x, y + 4.3, PZ + 0.3); beamM.layers.set(LAYER_FX); world.add(beamM);
   SHOP.push({ r, g, em, glow, beamM, rays, rays2, bought: false, x, y });
 }
 const ttEl = $('tooltip'), ttIco = $('ttIco').getContext('2d');
@@ -418,7 +467,11 @@ function resetBoss() {
 // ---------------------------------------------------------------- câmera
 const CAM = { x: 0, y: 3, z: 22, tz: 22, look: 2 };
 const _ldir = new THREE.Vector3(-16, 31, 24).normalize(), _lr = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), _ldir).normalize(), _lu = new THREE.Vector3().crossVectors(_ldir, _lr), _lp = new THREE.Vector3();
-function camFloor1(x) { if (x < 119) return 1.4; if (x < 161) return 2.0; if (x < 197) return 3.6; if (x < 241) return 5.2; if (x < 281) return 5.0; return 5.3; }
+function camFloor1o(x) { if (x < 119) return 1.4; if (x < 161) return 2.0; if (x < 197) return 3.6; if (x < 241) return 5.2; if (x < 281) return 5.0; return 5.3; }
+function camFloor1(x) {   // layout novo: trechos originais usam a curva original; trechos novos têm a sua
+  if (x < 96) return camFloor1o(x); if (x < 204) return 1.4; if (x < 305) return camFloor1o(x - 108); if (x < 406) return camFloor1o(x - 209);
+  if (x < 480) return 5.2; if (x < 568) return 5.0; if (x < 656) return camFloor1o(x - 334); if (x < 696) return 5.3; return camFloor1o(x - 374);
+}
 function camFloor(x) { return LV.camFloor(x); }
 function updateCamera(dt, snap = false) {
   const P = player;
@@ -681,7 +734,7 @@ function init() {
   resize();
   LV = [null, LV1, LV2, LV3, LV4, LV5, LV6][LEVEL]; ALL_RELICS = RELICS1.concat(RELICS2, RELICS3, RELICS4, RELICS5, RELICS6);
   if (LV.zones) setZones(LV.zones);
-  LV.build();
+  LEDGE_Q = []; BANNER_Q = []; LV.build(); finalizeLedges(); finalizeBanners();
   player = new Player(); player.reset(LV.start[0], LV.start[1]); player.ctrl = false;
   if (LEVEL > 1) { const sv = loadSave(); if (sv) { player.coins = sv.coins || 0; player.maxHp = sv.maxHp || 100; player.hp = player.maxHp; buildState();
     if (sv.equip) { player.slots = sv.slots || 3; player.equip = sv.equip.slice(0, SLOT_MAX); while (player.equip.length < SLOT_MAX) player.equip.push(null); player.stash = sv.stash || []; }

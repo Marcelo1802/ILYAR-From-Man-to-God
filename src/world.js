@@ -3,7 +3,7 @@
 //  MUNDO: zonas, céu, água, colisão, construção da fase e cenário
 // =====================================================================
 const solids = [], hazards = [], triggers = [], breakables = [], emitters = [], gates = [], animated = [], checkpoints = [], crumbles = [], staticCoins = [];
-const world = new THREE.Group(); scene.add(world);
+let world = new THREE.Group(); scene.add(world);
 
 const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1.3); scene.add(hemi);
 const sunL = new THREE.DirectionalLight(0xffffff, 2.2);
@@ -16,10 +16,10 @@ scene.fog = new THREE.Fog(0x000000, 30, 160);
 // ---------------------------------------------------------------- paletas por zona
 const ZONES = [
   { x: -999, a: 'Capítulo I', name: 'Porto em Chamas', skyTop: '#2a0818', skyMid: '#a02a2a', skyHor: '#ffa050', c1: '#4a0e1c', c2: '#b83a2c', sun: '#ffe6a0', sunAmt: 1, sunX: 0.6, sunY: 0.32, fog: '#b04838', fogN: 40, fogF: 190, hs: '#ffb898', hg: '#3a1838', hi: 1.25, dl: '#ffd4a8', di: 2.5, ink: '#160610', amb: 0 },
-  { x: 98, a: 'Capítulo II', name: 'Muralhas de Arenito', skyTop: '#3a1a10', skyMid: '#b86a32', skyHor: '#ffd08a', c1: '#7a3418', c2: '#e0904a', sun: '#fff0c0', sunAmt: 0, sunX: 0.4, sunY: 0.6, fog: '#c88a50', fogN: 30, fogF: 160, hs: '#ffe4b8', hg: '#5a2a30', hi: 1.35, dl: '#fff0d0', di: 2.2, ink: '#1a0a08', amb: 1 },
-  { x: 198, a: 'Refúgio', name: 'Bazar do Crepúsculo', skyTop: '#1a2410', skyMid: '#7a8a28', skyHor: '#f0e080', c1: '#2a3a12', c2: '#9aa838', sun: '#fffad0', sunAmt: 0.8, sunX: 0.72, sunY: 0.44, fog: '#8a9a48', fogN: 30, fogF: 160, hs: '#f4f4b0', hg: '#2a3a28', hi: 1.3, dl: '#fff8c8', di: 2.0, ink: '#0e1206', amb: 2 },
-  { x: 236, a: 'Capítulo III', name: 'Cisterna Sombria', skyTop: '#06061a', skyMid: '#24246a', skyHor: '#6a68c0', c1: '#14143a', c2: '#3c3c8a', sun: '#c0d0ff', sunAmt: 0, sunX: 0.5, sunY: 0.6, fog: '#34327a', fogN: 26, fogF: 130, hs: '#a4a8ff', hg: '#1a0c30', hi: 1.45, dl: '#c8d0ff', di: 1.7, ink: '#06041a', amb: 3 },
-  { x: 326, a: 'Capítulo IV', name: 'Pátio do General', skyTop: '#160208', skyMid: '#8a1018', skyHor: '#e03a2a', c1: '#3a0410', c2: '#a8182a', sun: '#ffd0b0', sunAmt: 0.45, sunX: 0.28, sunY: 0.58, fog: '#6a2050', fogN: 34, fogF: 170, hs: '#ffb8c8', hg: '#2a0830', hi: 1.3, dl: '#ffd6c8', di: 2.1, ink: '#14020a', amb: 0 },
+  { x: 206, a: 'Capítulo II', name: 'Muralhas de Arenito', skyTop: '#3a1a10', skyMid: '#b86a32', skyHor: '#ffd08a', c1: '#7a3418', c2: '#e0904a', sun: '#fff0c0', sunAmt: 0, sunX: 0.4, sunY: 0.6, fog: '#c88a50', fogN: 30, fogF: 160, hs: '#ffe4b8', hg: '#5a2a30', hi: 1.35, dl: '#fff0d0', di: 2.2, ink: '#1a0a08', amb: 1 },
+  { x: 407, a: 'Refúgio', name: 'Bazar do Crepúsculo', skyTop: '#1a2410', skyMid: '#7a8a28', skyHor: '#f0e080', c1: '#2a3a12', c2: '#9aa838', sun: '#fffad0', sunAmt: 0.8, sunX: 0.72, sunY: 0.44, fog: '#8a9a48', fogN: 30, fogF: 160, hs: '#f4f4b0', hg: '#2a3a28', hi: 1.3, dl: '#fff8c8', di: 2.0, ink: '#0e1206', amb: 2 },
+  { x: 482, a: 'Capítulo III', name: 'Cisterna Sombria', skyTop: '#06061a', skyMid: '#24246a', skyHor: '#6a68c0', c1: '#14143a', c2: '#3c3c8a', sun: '#c0d0ff', sunAmt: 0, sunX: 0.5, sunY: 0.6, fog: '#34327a', fogN: 26, fogF: 130, hs: '#a4a8ff', hg: '#1a0c30', hi: 1.45, dl: '#c8d0ff', di: 1.7, ink: '#06041a', amb: 3 },
+  { x: 660, a: 'Capítulo IV', name: 'Pátio do General', skyTop: '#160208', skyMid: '#8a1018', skyHor: '#e03a2a', c1: '#3a0410', c2: '#a8182a', sun: '#ffd0b0', sunAmt: 0.45, sunX: 0.28, sunY: 0.58, fog: '#6a2050', fogN: 34, fogF: 170, hs: '#ffb8c8', hg: '#2a0830', hi: 1.3, dl: '#ffd6c8', di: 2.1, ink: '#14020a', amb: 0 },
 ];
 const ZKC = ['skyTop', 'skyMid', 'skyHor', 'c1', 'c2', 'sun', 'fog', 'hs', 'hg', 'dl', 'ink'];
 const ZKN = ['sunAmt', 'sunX', 'sunY', 'fogN', 'fogF', 'hi', 'di'];
@@ -197,7 +197,7 @@ function trimCaps() {
     if (!a.trimL && !a.trimR) continue;
     const eL = a.trimL ? 0 : 0.15, eR = a.trimR ? 0 : 0.15, w = a.x1 - a.x0 + eL + eR;
     a.cap.geometry.dispose(); a.cap.geometry = boxGeoUV(w, 0.34, a.capD + 0.35, 2.2);
-    a.cap.position.x = (a.x0 - eL + a.x1 + eR) / 2; a.cap.position.y = a.y1 - 0.17;
+    a.cap.position.x = (a.x0 - eL + a.x1 + eR) / 2 - (a.cap.parent ? a.cap.parent.position.x : 0); a.cap.position.y = a.y1 - 0.17;
   }
 }
 function hasGround(x, y) {
@@ -267,6 +267,44 @@ function initMaterials() {
 
 // ---------------------------------------------------------------- sólidos
 const BOXSTY = { quay: 1, sand: 1, sandC: 1, bazar: 1, dark: 1, purple: 1 };
+// plataformas de madeira: depois que a fase inteira foi montada, cada uma ganha estacas finas até o chão logo abaixo
+let LEDGE_Q = [];
+function finalizeLedges() {
+  for (const L of LEDGE_Q) {
+    const { x0, x1, y1 } = L, cx = (x0 + x1) / 2;
+    for (const bx of [x0 + 0.55, x1 - 0.55]) {
+      let fy = -40; for (const q of solids) if (q !== L && q.active !== false && !q.temp && q.style !== 'none' && q.x0 <= bx && q.x1 >= bx && q.y1 <= y1 - 0.5) fy = Math.max(fy, q.y1);
+      if (fy < y1 - 40) fy = y1 - 40;
+      const top = y1 - 0.3, inw = bx < cx ? 1 : -1;
+      for (const bz of [-1.35]) {
+        beam(world, [bx, top, bz], [bx, fy, bz], 0.08, MAT.woodDark);                                   // estaca fina
+        beam(world, [bx, top - Math.min(1.4, (top - fy) * 0.5), bz], [bx + inw * 0.9, top, bz], 0.05, MAT.woodDark);   // mão-francesa
+        if (fy > -40) { const f = part(world, GEO.box, MAT.woodDark, [bx, fy + 0.08, bz], [0.32, 0.16, 0.32]); f.castShadow = false; }
+      }
+      beam(world, [bx, top, -1.35], [bx, top, 0.6], 0.06, MAT.woodDark);   // travessa sob as tábuas
+    }
+  }
+  LEDGE_Q = [];
+}
+// constrói um trecho deslocado em x: tudo que for adicionado ao "world" vai para um grupo com offset,
+// e as listas de jogo (sólidos, perigos, potes, moedas...) recebem o mesmo deslocamento
+function withOffset(dx, fn, dz = 0) {
+  flushInstances(world);
+  const real = world, g = new THREE.Group(); g.position.set(dx, 0, dz); real.add(g); world = g;
+  const L = [solids, hazards, breakables, emitters, gates, checkpoints, staticCoins, triggers, BANNER_Q].map((a) => a.length);
+  let out; try { out = fn(); } finally { flushInstances(g); world = real; }
+  const sh = (a, n, f) => { for (let i = n; i < a.length; i++) f(a[i]); };
+  sh(solids, L[0], (q) => { q.x0 += dx; q.x1 += dx; });
+  sh(hazards, L[1], (h) => { h.x0 += dx; h.x1 += dx; if (h.cx !== undefined) h.cx += dx; });
+  sh(breakables, L[2], (b) => { b.x += dx; });
+  sh(emitters, L[3], (e) => { e.x += dx; if (e.z !== undefined) e.z += dz; });
+  sh(gates, L[4], (q) => { q.x += dx; });
+  sh(checkpoints, L[5], (c) => { c.x += dx; });
+  sh(staticCoins, L[6], (c) => { c.x += dx; });
+  sh(triggers, L[7], (t) => { if (t.x0 !== undefined) { t.x0 += dx; t.x1 += dx; } if (t.x !== undefined) t.x += dx; });
+  sh(BANNER_Q, L[8], (b) => { b.x += dx; });
+  return out;
+}
 function addSolid(x0, y0, x1, y1, style, opt = {}) {
   const s = { x0, y0, x1, y1, oneway: !!opt.oneway, active: true, style, mesh: null };
   solids.push(s);
@@ -292,7 +330,7 @@ function addSolid(x0, y0, x1, y1, style, opt = {}) {
       // sem parede atrás: estacas descendo até o chão, com travessas em X
       for (const bx of [x0 + 0.45, x1 - 0.45]) for (const bz of [-1.3, 0.5]) beam(world, [bx, y1 - 0.25, bz], [bx + (bx < cx ? -0.15 : 0.15), opt.posts, bz], 0.13, MAT.woodDark);
       for (const bz of [-1.3, 0.5]) { beam(world, [x0 + 0.45, y1 - 0.4, bz], [x1 - 0.45, Math.max(opt.posts, y1 - 2.6), bz], 0.07, MAT.woodDark); beam(world, [x1 - 0.45, y1 - 0.4, bz], [x0 + 0.45, Math.max(opt.posts, y1 - 2.6), bz], 0.07, MAT.woodDark); }
-    } else for (const bx of [x0 + 0.6, x1 - 0.6]) { beam(world, [bx, y1 - 0.25, -1.5], [bx, y1 - 1.6, -3], 0.12, MAT.woodDark); beam(world, [bx, y1 - 0.25, 0.7], [bx, y1 - 0.25, -3], 0.1, MAT.woodDark); }
+    } else LEDGE_Q.push(s);   // suportes até o chão são montados no fim da fase (finalizeLedges)
   } else if (style === 'block' || style === 'crumble') {
     const g = new THREE.Group(); g.position.set(cx, cy, 0); world.add(g); s.mesh = g;
     const m = new THREE.Mesh(boxGeoUV(w, h - 0.3, 3.6, 2), style === 'crumble' ? MAT.sandC : MAT.sand); m.position.y = -0.15; m.castShadow = m.receiveShadow = true; g.add(m);
@@ -328,13 +366,15 @@ function buildPlanks(s, bridge) {
   }
   if (!bridge) {
     for (const z of [-2.0, 2.0]) inst('stringer', GEO.box, MAT.inst, [(x0 + x1) / 2, y1 - 0.32, z], null, [x1 - x0, 0.28, 0.3], '#3a1e16');
-    for (let x = x0 + 0.4; x < x1; x += 3.2) for (const z of [-2.1, 2.1]) {
+    const nP = Math.max(1, Math.ceil((x1 - x0 - 0.8) / 3.2)), postXs = []; for (let i = 0; i <= nP; i++) postXs.push(x0 + 0.4 + i * (x1 - x0 - 0.8) / nP);   // estacas nas duas pontas, sempre
+    for (const x of postXs) for (const z of [-2.1, 2.1]) {
       const pl = y1 + 2.05; inst('post', GEO.cyl6, MAT.inst, [x, y1 - pl / 2, z], [rr(-0.03, 0.03), 0, rr(-0.03, 0.03)], [0.17, pl, 0.17], '#4a2a1e');
       inst('postWet', GEO.cyl6, MAT.inst, [x, -1.62, z], null, [0.185, 0.5, 0.185], '#24301e');
       if (z > 0) foamRing(x, z, -1.9, 0.55);
       inst('postTie', GEO.tie, MAT.inst, [x, y1 - 0.6, z], [Math.PI / 2, 0, 0], [0.22, 0.22, 0.22], '#caa472');
     }
-    for (let x = x0 + 0.4; x + 3.2 < x1; x += 3.2) inst('brace', GEO.box, MAT.inst, [x + 1.6, y1 - 1.0, 2.15], [0, 0, 0.36], [3.35, 0.16, 0.14], '#3a1e16');
+    for (let i = 0; i < postXs.length - 1; i++) { const x = postXs[i], gap = postXs[i + 1] - x; inst('brace', GEO.box, MAT.inst, [x + gap / 2, y1 - 1.0, 2.15], [0, 0, 0.36], [gap + 0.15, 0.16, 0.14], '#3a1e16'); }
+    if (0) inst('brace', GEO.box, MAT.inst, [x + 1.6, y1 - 1.0, 2.15], [0, 0, 0.36], [3.35, 0.16, 0.14], '#3a1e16');
   } else {
     const n = Math.ceil((x1 - x0) / 0.8);
     for (const z of [-1.35, 1.35]) {
@@ -428,14 +468,35 @@ function barrel(x, y, z, s = 1) {
   for (const by of [0.25, 0.95]) inst('barrelBand', GEO.cyl, MAT.inst, [x, y + by * s, z], null, [0.47 * s, 0.1 * s, 0.47 * s], '#2a2028');
 }
 function pole(x, y, z, h, mat = MAT.woodDark, r = 0.1) { const p = part(world, GEO.cyl6, mat, [x, y + h / 2, z], [r, h, r]); return p; }
-function banner(x, y, z, w, h, mat, sway = 1) {
-  const g = new THREE.Group(); g.position.set(x, y, z); world.add(g);
+// estandartes: no fim da fase cada um que não está preso a um mastro ganha cordas até o teto logo acima
+// ou, sem teto, um mastro que nasce do chão (nenhum fica flutuando)
+let BANNER_Q = [];
+function finalizeBanners() {
+  for (const B of BANNER_Q) {
+    const { x, y, w, g } = B; let z = B.z;
+    let ceil = Infinity; for (const q of solids) if (q.active !== false && !q.temp && q.x0 <= x && q.x1 >= x && q.y0 >= y + 0.1) ceil = Math.min(ceil, q.y0);
+    if (ceil - y < 14) { for (const sx of [-w / 2 - 0.1, w / 2 + 0.1]) beam(world, [x + sx, y, z], [x + sx * 0.6, ceil, z - 0.05], 0.025, MAT.rope); part(world, GEO.box, MAT.iron, [x, ceil - 0.08, z], [w * 0.7, 0.16, 0.2]); continue; }
+    let fy = -40; for (const q of solids) if (q.active !== false && !q.temp && !q.oneway && q.style !== 'ledge' && q.style !== 'none' && q.x0 <= x && q.x1 >= x && q.y1 <= y) fy = Math.max(fy, q.y1);   // só o piso de verdade (plataformas de madeira são rasas)
+    if (fy < y - 40) fy = y - 40;
+    // o pé do mastro precisa ficar em cima do piso (que vai até z -2.5): estandartes mais ao fundo vêm para a frente
+    if (z - 0.3 < -2.4) { z = -2.1; g.position.z = z; }
+    const pz = z - 0.3;   // mastro atrás do pano
+    beam(world, [x, fy, pz], [x, y + 0.45, pz], 0.075, MAT.woodDark); beam(world, [x, y, pz], [x, y, z - 0.02], 0.05, MAT.woodDark);
+    part(world, GEO.cone, MAT.gold, [x, y + 0.62, pz], [0.12, 0.34, 0.12]);
+    if (fy > -40) { part(world, GEO.box, MAT.woodDark, [x, fy + 0.15, pz], [0.5, 0.3, 0.5]); for (const a of [0.5, 2.6, 4.7]) beam(world, [x, fy + 1.1, pz], [x + Math.cos(a) * 0.55, fy + 0.02, pz + Math.sin(a) * 0.25], 0.04, MAT.woodDark); }
+  }
+  BANNER_Q = [];
+}
+function banner(x, y, z, w, h, mat, sway = 1, held = false) {
+  // preso a um mastro no mesmo ponto: o pano fica um pouco à frente dele (nunca atravessa)
+  const g = new THREE.Group(); g.position.set(x, y, held ? z + 0.25 : z); world.add(g);
+  if (!held) BANNER_Q.push({ x, y, z, w, g });
   beam(g, [-w / 2 - 0.2, 0, 0], [w / 2 + 0.2, 0, 0], 0.07, MAT.woodDark);
   const geo = new THREE.PlaneGeometry(w, h, 4, 6); geo.translate(0, -h / 2, 0);
   const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { if (p.getY(i) < -h + 0.01) { const xx = p.getX(i); p.setY(i, -h + (Math.abs(Math.sin(xx * 9)) * 0.35)); } }
   const m = new THREE.Mesh(geo, mat); m.castShadow = true; g.add(m);
   const ph = R() * 6;
-  animated.push((t) => { m.rotation.x = Math.sin(t * 1.3 + ph) * 0.08 * sway; m.rotation.y = Math.sin(t * 0.9 + ph) * 0.06 * sway; });
+  animated.push((t) => { m.rotation.x = -(Math.sin(t * 1.3 + ph) * 0.5 + 0.5) * 0.08 * sway; m.rotation.y = Math.sin(t * 0.9 + ph) * 0.04 * sway; });   // o pano só balança para a frente: nunca entra no mastro atrás
   return g;
 }
 function crescentStaff(x, y, z, h = 4.5) {
@@ -500,14 +561,14 @@ function statueFigure(x, y, z, s, pose, mat) {
     // escudo e lança posicionados no mundo (a orientação da mão deixava o escudo deitado como um chapéu)
     world.updateMatrixWorld(true); const v = new THREE.Vector3();
     if (pose.shield) {
-      rig.handL.getWorldPosition(v); const dir = Math.sign(-(pose.ry || 0)) || 1;
+      rig.handL.getWorldPosition(v); world.worldToLocal(v); const dir = Math.sign(-(pose.ry || 0)) || 1;
       const sh = new THREE.Group(); sh.position.set(v.x - dir * 0.12, v.y - 0.05, v.z + 0.22); world.add(sh);
       sh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-dir * 0.55, 0, 0.83).normalize());
       part(sh, GEO.cyl, mat, [0, 0, 0], [0.48 * s / 1.7, 0.07, 0.48 * s / 1.7]); part(sh, GEO.tie, mat, [0, 0.04, 0], [0.42 * s / 1.7, 0.42 * s / 1.7, 0.42 * s / 1.7], [Math.PI / 2, 0, 0]);
       part(sh, GEO.sph, mat, [0, 0.06, 0], [0.11, 0.07, 0.11]);
     }
     if (pose.spear) {
-      rig.handR.getWorldPosition(v);
+      rig.handR.getWorldPosition(v); world.worldToLocal(v);   // coordenadas locais do grupo (fases montadas com deslocamento)
       beam(world, [v.x + 0.05, y + 0.05, v.z + 0.05], [v.x - 0.05, v.y + 2.2 * s / 1.7, v.z + 0.05], 0.045, mat);
       part(world, GEO.cone, mat, [v.x - 0.055, v.y + 2.2 * s / 1.7 + 0.22, v.z + 0.05], [0.1, 0.45, 0.06]);
     }
@@ -566,7 +627,7 @@ function equestrianStatue(x, y, z, M) {
   // cavaleiro: sentado, olhando à frente, orbe erguido
   const rider = statueFigure(x + 0.05, y + 3.0, z, 1.75, { ry: -Math.PI / 2 + 0.2, p: { hipL: [-1.25, 0, 0.55], hipR: [-1.25, 0, -0.55], knL: 1.3, knR: 1.3, shR: [-0.3, 0, -0.2], elR: -0.4, shL: [-0.75, 0, 0.35], elL: -1.05, spine: [-0.05, 0, 0] }, hat: true }, M);
   world.updateMatrixWorld(true);
-  const hp = new THREE.Vector3(); rider.hips.getWorldPosition(hp); rider.root.position.y += (y + Y + 3.28) - hp.y; rider.root.position.x += (x + 0.08) - hp.x;
+  const hp = new THREE.Vector3(); rider.hips.getWorldPosition(hp); world.worldToLocal(hp); rider.root.position.y += (y + Y + 3.28) - hp.y; rider.root.position.x += (x + 0.08) - hp.x;
   part(rider.spine, GEO.cone, M, [0, 0.12, -0.17], [0.34, 0.8, 0.12], [-0.22, 0, 0]); // manto
   world.updateMatrixWorld(true);
   const hl = new THREE.Vector3(); rider.handL.getWorldPosition(hl); hg.worldToLocal(hl);
@@ -692,18 +753,18 @@ function harborWater() {
 // margem distante: cais de pedra, luzes, barcos ao longe e névoa sobre a água
 function farShore1() {
   const Z = -70.4;
-  inst('fshore', GEO.box, MAT.instFar, [45, -1.0, Z], null, [175, 1.9, 1.2], '#4e1820', { cast: false });
-  inst('fshoreCap', GEO.box, MAT.instFar, [45, -0.02, Z + 0.1], null, [175, 0.22, 1.5], '#7a2c2e', { cast: false });
-  for (let x = -40; x < 130; x += rr(2.2, 4.5)) inst('fshoreJ', GEO.box, MAT.instFar, [x, -1.0, Z + 0.62], null, [0.12, 1.7, 0.04], '#3a1018', { cast: false });
+  inst('fshore', GEO.box, MAT.instFar, [99, -1.0, Z], null, [283, 1.9, 1.2], '#4e1820', { cast: false });
+  inst('fshoreCap', GEO.box, MAT.instFar, [99, -0.02, Z + 0.1], null, [283, 0.22, 1.5], '#7a2c2e', { cast: false });
+  for (let x = -40; x < 238; x += rr(2.2, 4.5)) inst('fshoreJ', GEO.box, MAT.instFar, [x, -1.0, Z + 0.62], null, [0.12, 1.7, 0.04], '#3a1018', { cast: false });
   // escadarias e pilares do cais
-  for (let x = -30; x < 125; x += rr(14, 22)) { inst('fstair', GEO.box, MAT.instFar, [x, -0.9, Z + 1.0], null, [2.4, 1.8, 1.0], '#5a2026', { cast: false }); inst('fpil', GEO.box, MAT.instFar, [x + 1.6, 0.9, Z + 0.4], null, [0.5, 1.8, 0.5], '#5e2228', { cast: false }); inst('fpil', GEO.box, MAT.instFar, [x - 1.6, 0.9, Z + 0.4], null, [0.5, 1.8, 0.5], '#5e2228', { cast: false });
+  for (let x = -30; x < 232; x += rr(14, 22)) { inst('fstair', GEO.box, MAT.instFar, [x, -0.9, Z + 1.0], null, [2.4, 1.8, 1.0], '#5a2026', { cast: false }); inst('fpil', GEO.box, MAT.instFar, [x + 1.6, 0.9, Z + 0.4], null, [0.5, 1.8, 0.5], '#5e2228', { cast: false }); inst('fpil', GEO.box, MAT.instFar, [x - 1.6, 0.9, Z + 0.4], null, [0.5, 1.8, 0.5], '#5e2228', { cast: false });
     for (const dx of [-1.6, 1.6]) { inst('flamp', GEO.box, MAT.lit, [x + dx, 2.0, Z + 0.4], null, [0.32, 0.42, 0.32], null, { cast: false }); glowSprite(x + dx, 2.0, Z + 0.8, '#ffb060', 3.2, 0.5); glowSprite(x + dx, -1.7, Z + 2.5, '#ffb060', 2.2, 0.35); } }
   // barcos ancorados ao longe: dhows com casco curvo, popa alta e vela latina
   const hs = new THREE.Shape(); hs.moveTo(-3.2, 0.9); hs.quadraticCurveTo(-3.3, 1.9, -2.6, 2.1); hs.lineTo(-2.3, 1.2); hs.lineTo(2.2, 1.0); hs.quadraticCurveTo(3.2, 1.2, 3.8, 1.9); hs.lineTo(3.6, 1.0); hs.quadraticCurveTo(2.6, -0.1, 1.2, -0.25); hs.lineTo(-1.8, -0.25); hs.quadraticCurveTo(-3.0, 0, -3.2, 0.9);
   const hullGeo = new THREE.ExtrudeGeometry(hs, { depth: 1.4, bevelEnabled: false, curveSegments: 10 }); hullGeo.translate(0, 0, -0.7);
   const ss = new THREE.Shape(); ss.moveTo(-2.45, 1.8); ss.lineTo(2.8, 6.3); ss.quadraticCurveTo(2.6, 3.4, 1.7, 1.45); ss.quadraticCurveTo(-0.3, 1.2, -2.45, 1.8); const sailGeo = new THREE.ShapeGeometry(ss, 10); // vela latina cheia, presa na verga
   const hullM = toonC('#46161e'), trimM = toonC('#7a3a2a'), sailM = toonC('#c8704e'); sailM.side = THREE.DoubleSide;
-  for (const [x, z, sc, fl] of [[-18, -63, 1, 1], [14, -65, 1.25, -1], [38, -61, 0.9, 1], [76, -64, 1.35, -1], [104, -62, 1.05, 1]]) {
+  for (const [x, z, sc, fl] of [[-18, -63, 1, 1], [14, -65, 1.25, -1], [38, -61, 0.9, 1], [76, -64, 1.35, -1], [104, -62, 1.05, 1], [132, -64, 1.2, -1], [158, -61, 0.95, 1], [186, -65, 1.3, -1]]) {
     const g = new THREE.Group(); g.position.set(x, -2.05, z); g.scale.set(sc * fl, sc, sc); world.add(g);
     const h = new THREE.Mesh(hullGeo, hullM); g.add(h);
     part(g, GEO.box, trimM, [0.1, 1.08, 0.72], [5.4, 0.14, 0.04]);
@@ -715,27 +776,27 @@ function farShore1() {
   }
   // névoa quente sobre a margem: funde água, cais e cidade
   const tex = canvasTex(4, 128, (g, W, H) => { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(255,140,90,0)'); gr.addColorStop(0.55, 'rgba(255,130,80,.35)'); gr.addColorStop(0.85, 'rgba(255,150,100,.6)'); gr.addColorStop(1, 'rgba(255,150,100,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }, { repeat: false });
-  for (const [z, h, y, op] of [[-67.5, 7, 0.4, 0.9], [-58, 4, -0.6, 0.5]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(190, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: op, depthWrite: false, fog: false })); m.position.set(45, y, z); m.layers.set(LAYER_BG); world.add(m); }
+  for (const [z, h, y, op] of [[-67.5, 7, 0.4, 0.9], [-58, 4, -0.6, 0.5]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(300, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: op, depthWrite: false, fog: false })); m.position.set(99, y, z); m.layers.set(LAYER_BG); world.add(m); }
 }
 function decorZone1() {
   buildCity(-60, 140, -120, -4, '#5a1a2a', 1, 6, 22);
   buildCity(-40, 120, -75, -3, '#6a2430', 2, 4, 14);
   buildShip(52, -24);
   // água vai até a margem da cidade (antes terminava numa borda reta e os prédios pareciam flutuar)
-  addWater(-40, 97, -1.9, { sky: '#ff7a4a' }, 16, 87.5);
+  addWater(-40, 205, -1.9, { sky: '#ff7a4a' }, 16, 87.5);
   // quebra-mar de arenito: fecha o porto onde começa a muralha amarela (antes o mar terminava solto atrás dela)
   { const z0 = -70.6, z1 = -3.2, cz = (z0 + z1) / 2, L = z1 - z0;
-    inst('brk', GEO.box, MAT.instFar, [97.2, 0.2, cz], null, [2.6, 4.4, L], '#b07a3a', { cast: false });
-    inst('brkCap', GEO.box, MAT.instFar, [97.2, 2.52, cz], null, [3.0, 0.3, L], '#d8a85a', { cast: false });
-    for (let z = z0 + 1; z < z1 - 1; z += 2.2) inst('brkMerlon', GEO.box, MAT.instFar, [96.3, 3.05, z], null, [0.8, 0.8, 1.1], '#c8944a', { cast: false });
-    for (let z = z0 + 0.5; z < z1; z += rr(1.6, 3.2)) inst('brkJ', GEO.box, MAT.instFar, [95.88, 0.2, z], null, [0.04, 4.0, 0.08], '#7a4a1e', { cast: false });
-    inst('brkWet', GEO.box, MAT.instFar, [95.88, -1.62, cz], null, [0.05, 0.6, L], '#5a3a1e', { cast: false });
-    for (let z = z0 + 6; z < z1 - 3; z += 12) { inst('brkLamp', GEO.box, MAT.lit, [96.0, 3.9, z], null, [0.3, 0.4, 0.3], null, { cast: false }); glowSprite(95.6, 3.9, z, '#ffb060', 2.6, 0.5); }
-    for (let z = z0 + 2; z < z1; z += 3.5) foamRing(95.7, z, -1.9, 1.4);
+    inst('brk', GEO.box, MAT.instFar, [205.2, 0.2, cz], null, [2.6, 4.4, L], '#b07a3a', { cast: false });
+    inst('brkCap', GEO.box, MAT.instFar, [205.2, 2.52, cz], null, [3.0, 0.3, L], '#d8a85a', { cast: false });
+    for (let z = z0 + 1; z < z1 - 1; z += 2.2) inst('brkMerlon', GEO.box, MAT.instFar, [204.3, 3.05, z], null, [0.8, 0.8, 1.1], '#c8944a', { cast: false });
+    for (let z = z0 + 0.5; z < z1; z += rr(1.6, 3.2)) inst('brkJ', GEO.box, MAT.instFar, [203.88, 0.2, z], null, [0.04, 4.0, 0.08], '#7a4a1e', { cast: false });
+    inst('brkWet', GEO.box, MAT.instFar, [203.88, -1.62, cz], null, [0.05, 0.6, L], '#5a3a1e', { cast: false });
+    for (let z = z0 + 6; z < z1 - 3; z += 12) { inst('brkLamp', GEO.box, MAT.lit, [204.0, 3.9, z], null, [0.3, 0.4, 0.3], null, { cast: false }); glowSprite(203.6, 3.9, z, '#ffb060', 2.6, 0.5); }
+    for (let z = z0 + 2; z < z1; z += 3.5) foamRing(203.7, z, -1.9, 1.4);
     // farol na ponta do quebra-mar
-    inst('brkTower', GEO.cyl6, MAT.instFar, [97.2, 5.2, -66], null, [1.6, 9, 1.6], '#c8944a', { cast: false });
-    inst('brkTowerTop', GEO.cone, MAT.instFar, [97.2, 10.9, -66], null, [2.0, 2.4, 2.0], '#8a3a2a', { cast: false });
-    inst('brkTowerLit', GEO.box, MAT.lit, [97.2, 9.2, -65.2], null, [0.7, 0.9, 0.2], null, { cast: false }); glowSprite(97.2, 9.2, -64.6, '#ffc070', 7, 0.55); }
+    inst('brkTower', GEO.cyl6, MAT.instFar, [205.2, 5.2, -66], null, [1.6, 9, 1.6], '#c8944a', { cast: false });
+    inst('brkTowerTop', GEO.cone, MAT.instFar, [205.2, 10.9, -66], null, [2.0, 2.4, 2.0], '#8a3a2a', { cast: false });
+    inst('brkTowerLit', GEO.box, MAT.lit, [205.2, 9.2, -65.2], null, [0.7, 0.9, 0.2], null, { cast: false }); glowSprite(205.2, 9.2, -64.6, '#ffc070', 7, 0.55); }
   farShore1();
   // cais de fundo
   for (let x = -10; x < 96; x += 0.5) inst('bgdock', GEO.box, MAT.inst, [x, -0.6, -9], [0, 0, rr(-0.05, 0.05)], [0.45, 0.16, 3.4], rpick(['#6a2a22', '#7a3226', '#5a2420']), { cast: false });
@@ -749,7 +810,7 @@ function decorZone1() {
   for (const [x, y] of [[-3, 0], [37, 0], [46, 0], [80, 2.5]]) crateDecor(x, y, -1.9, rr(1, 1.3), rr(-0.3, 0.3));
   for (const x of [26, 49]) { const c = part(world, new THREE.TorusGeometry(0.4, 0.13, 6, 14), MAT.rope, [x, 0.13, -1.5], [1, 1, 1], [Math.PI / 2, 0, 0]); c.scale.set(1, 1, 0.6); }
   // cais elevado (68-96): bandeiras e estandartes
-  banner(74, 7.5, -2.4, 1.4, 3.6, MAT.clothR); banner(88, 7.5, -2.4, 1.4, 3.6, MAT.clothP);
+  banner(74, 7.5, -2.4, 1.4, 3.6, MAT.clothR, 1, true); banner(88, 7.5, -2.4, 1.4, 3.6, MAT.clothP, 1, true);
   pole(74, 2.5, -2.4, 5); pole(88, 2.5, -2.4, 5);
   for (let x = 69; x < 96; x += 2.2) inst('merlon1', GEO.box, MAT.inst, [x, 3.0, -2.2], null, [1.1, 1.0, 0.6], '#a08aa8');
   // corvos/silhuetas? — fumaça subindo do navio
@@ -796,11 +857,9 @@ function decorZone2() {
   for (const x of [128, 140, 152]) for (let i = 0; i < 12; i++) inst('chain', GEO.chain, MAT.inst, [x, 16 - i * 0.32, -1], [0, i % 2 ? Math.PI / 2 : 0, 0], 0.15, '#3a3440');
 }
 
-function decorZone3() {
-  buildCity(180, 260, -70, 0, '#3a4a20', 3, 6, 18);
-  // casas do bazar
-  let x = 194; const rnd = mulberry(31);
-  while (x < 236) {
+function bazarHouses(x0, x1, seed) {
+  let x = x0; const rnd = mulberry(seed);
+  while (x < x1) {
     const w = 5 + rnd() * 4, h = 7 + rnd() * 7;
     const hm = new THREE.Mesh(boxGeoUV(w, h, 5, 4), MAT.bazar); hm.position.set(x + w / 2, 4 + h / 2 - 0.5, -14); hm.receiveShadow = true; world.add(hm);
     part(world, GEO.box, MAT.bazarTop, [x + w / 2, 4 + h - 0.4, -14], [w + 0.4, 0.5, 5.4]);
@@ -809,6 +868,10 @@ function decorZone3() {
     const aw = new THREE.Mesh(GEO.plane, rpick([MAT.clothR, MAT.clothB, MAT.clothG, MAT.clothP])); aw.scale.set(w * 0.8, 2.2, 1); aw.position.set(x + w / 2, 4 + h * 0.35, -10.6); aw.rotation.x = -0.9; world.add(aw);
     x += w + 0.4;
   }
+}
+function decorZone3() {
+  buildCity(180, 260, -70, 0, '#3a4a20', 3, 6, 18);
+  bazarHouses(194, 236, 31);
   // arcos do altar de medalhões (3ª captura)
   for (const ax of [207, 211, 215]) {
     part(world, GEO.box, MAT.bazar, [ax - 1.55, 7, -2.6], [0.7, 6, 1.6]); part(world, GEO.box, MAT.bazar, [ax + 1.55, 7, -2.6], [0.7, 6, 1.6]);
@@ -816,7 +879,7 @@ function decorZone3() {
     part(world, GEO.box, MAT.iron, [ax, 7, -3.28], [2.3, 5.9, 0.12]);
   }
   part(world, GEO.box, MAT.bazarTop, [211, 12.2, -2.6], [10.6, 0.9, 1.8]);
-  for (const sx of [203.5, 218.5]) { crescentStaff(sx, 4, -1.8, 5); banner(sx + (sx < 210 ? -0.9 : 0.9), 8.4, -1.9, 1.2, 3.4, sx < 210 ? MAT.clothB : MAT.clothR); }
+  for (const sx of [203.5, 218.5]) { crescentStaff(sx, 4, -1.8, 5); banner(sx + (sx < 210 ? -0.9 : 0.9), 8.4, -1.9, 1.2, 3.4, sx < 210 ? MAT.clothB : MAT.clothR, 1, true); }
   // barraca + panos
   for (const [sx, mat] of [[200, MAT.clothG], [229, MAT.clothP]]) {
     for (const dx of [-1.5, 1.5]) pole(sx + dx, 4, -2.8, 3.6);
@@ -824,12 +887,12 @@ function decorZone3() {
     for (let i = 0; i < 3; i++) pot(sx - 1 + i, 4, -3.2);
   }
   brazier(199, 4, -2, 'green'); brazier(232, 4, -2, 'fire');
-  // fonte de cura
-  part(world, GEO.cyl, MAT.bazarTop, [225, 4.35, -1.2], [1.4, 0.7, 1.4]);
-  const wt = new THREE.Mesh(GEO.cyl, new THREE.MeshBasicMaterial({ color: '#7af0ff' })); wt.scale.set(1.15, 0.1, 1.15); wt.position.set(225, 4.72, -1.2); world.add(wt);
-  part(world, GEO.cyl6, MAT.bazar, [225, 5.6, -1.2], [0.2, 1.8, 0.2]); part(world, GEO.sph, MAT.teal, [225, 6.6, -1.2], [0.35, 0.3, 0.35]);
-  glowSprite(225, 5.2, -0.6, '#60e0ff', 4, 0.45);
-  emitters.push({ x: 225, y: 6.7, z: -1.2, kind: 'water', rate: 30, acc: 0, on: true, size: 1 });
+  // fonte de cura (recuada: o jogador passa na frente)
+  part(world, GEO.cyl, MAT.bazarTop, [225, 4.35, -2.3], [1.4, 0.7, 1.4]);
+  const wt = new THREE.Mesh(GEO.cyl, new THREE.MeshBasicMaterial({ color: '#7af0ff' })); wt.scale.set(1.15, 0.1, 1.15); wt.position.set(225, 4.72, -2.3); world.add(wt);
+  part(world, GEO.cyl6, MAT.bazar, [225, 5.6, -2.3], [0.2, 1.8, 0.2]); part(world, GEO.sph, MAT.teal, [225, 6.6, -2.3], [0.35, 0.3, 0.35]);
+  glowSprite(225, 5.2, -1.7, '#60e0ff', 4, 0.45);
+  emitters.push({ x: 225, y: 6.7, z: -2.3, kind: 'water', rate: 30, acc: 0, on: true, size: 1 });
 }
 
 function decorZone4() {
@@ -842,10 +905,13 @@ function decorZone4() {
     inst('scafD', GEO.box, MAT.inst, [x + 3, 12.2, -4.3], [0, 0, 0.83], [8.4, 0.2, 0.2], '#3e2820');
     for (let i = 0; i < 14; i++) inst('scafP', GEO.box, MAT.inst, [x + 0.22 + i * 0.42, 15.8, -4.2], null, [0.38, 0.12, 1.6], rpick(['#5a3a2a', '#4a3020', '#6a4430']));
   }
-  // caixas penduradas (1ª captura)
-  for (const [hx, hy, hz, s] of [[246, 11, -2.4, 1.6], [259, 13, -5.5, 1.3], [272, 10.5, -3, 1.8], [288, 14, -5.8, 1.4], [301, 12.5, -2.8, 1.7], [316, 11, -5, 1.5]]) {
-    const g = new THREE.Group(); g.position.set(hx, 20, hz); world.add(g);
-    beam(g, [0, 0, 0], [0, -(20 - hy) + s / 2, 0], 0.04, MAT.rope);
+  // caixas penduradas (1ª captura): atrás do andaime, entre os postes, presas num trilho que sai do andaime
+  inst('scafRail', GEO.box, MAT.inst, [279, 20, -6.3], null, [86, 0.32, 0.32], '#3e2820');
+  for (let x = 236; x < 322; x += 6) inst('scafRailC', GEO.box, MAT.inst, [x, 20, -5.25], null, [0.26, 0.26, 2.1], '#3e2820');
+  for (const [hx, hy, s] of [[239, 11, 1.5], [251, 13, 1.3], [263, 10.5, 1.6], [275, 14, 1.4], [287, 12, 1.5], [299, 11.5, 1.4], [317, 13, 1.3]]) {
+    const hz = -6.3, g = new THREE.Group(); g.position.set(hx, 20, hz); world.add(g);
+    part(g, GEO.box, MAT.iron, [0, -0.25, 0], [0.18, 0.3, 0.42]);
+    beam(g, [0, -0.3, 0], [0, -(20 - hy) + s * 1.2, 0], 0.04, MAT.rope);
     const c = part(g, GEO.box, MAT.crate, [0, -(20 - hy), 0], [s, s, s]); c.rotation.y = 0.3;
     beam(g, [-s / 2, -(20 - hy) + s / 2, 0], [0, -(20 - hy) + s * 1.2, 0], 0.03, MAT.rope); beam(g, [s / 2, -(20 - hy) + s / 2, 0], [0, -(20 - hy) + s * 1.2, 0], 0.03, MAT.rope);
     const ph = hx; animated.push((t) => { g.rotation.z = Math.sin(t * 0.7 + ph) * 0.035; });
@@ -855,6 +921,57 @@ function decorZone4() {
   // primeiro plano
   for (const x of [237, 283, 319]) brazier(x, 4, -2, 'blue');
   banner(300, 13.5, -3.2, 2, 5, MAT.clothP); banner(310, 13.5, -3.2, 2, 5, MAT.clothR);
+}
+
+// ================================================================ FASE I — trechos novos (fase com o dobro do tamanho)
+// Porto estendido (96–204): cais dos mercadores, segundo navio, docas sobre a água
+function decorHarborExt() {
+  buildCity(140, 260, -120, -4, '#5a1a2a', 41, 6, 22);
+  buildCity(120, 232, -75, -3, '#6a2430', 42, 4, 14);
+  buildShip(160, -26);
+  for (let x = 96; x < 204; x += 0.5) inst('bgdock', GEO.box, MAT.inst, [x, -0.6, -9], [0, 0, rr(-0.05, 0.05)], [0.45, 0.16, 3.4], rpick(['#6a2a22', '#7a3226', '#5a2420']), { cast: false });
+  for (let x = 98; x < 204; x += 3) { inst('bgpost', GEO.cyl6, MAT.inst, [x, -1.25, -7.4], null, [0.16, 1.4, 0.16], '#3a1e16', { cast: false }); foamRing(x, -7.4, -1.9, 0.45); }
+  for (let i = 0; i < 22; i++) crateDecor(rr(98, 202), -0.5, rr(-10, -8), rr(0.9, 1.6), rr(0, 1));
+  // estacas, barcos e destroços na água da frente
+  for (const [x, z, n] of [[114, 6.4, 2], [129.5, 5.4, 1], [142, 7.0, 3], [153, 5.6, 1], [158, 6.8, 2], [171, 5.8, 1], [181, 6.6, 2], [189, 5.6, 1]]) {
+    for (let k = 0; k < n; k++) mooringPile(x + k * 0.48, z + (k % 2) * 0.35, rr(0.2, 1.4) + (n > 1 ? 0.5 - k * 0.3 : 0), rr(-0.07, 0.07));
+    if (n > 1) for (const yy of [-0.2, 0.25]) beam(world, [x - 0.05, yy, z + 0.15], [x + (n - 1) * 0.48 + 0.05, yy, z + 0.2], 0.05, MAT.rope);
+  }
+  rowboat(121, 9.5, 0.3); rowboat(163, 4.8, -0.25); buoy(136, 10); buoy(178, 9);
+  flotsam(126, 11, 'barrel'); flotsam(147, 9.6, 'planks'); flotsam(168, 11.5, 'crate');
+  for (const [a, b] of [[96, 110], [192, 204]]) { foamStrip(a, b, 2.68, -1.9, 1.1); inst('wetline', GEO.box, MAT.inst, [(a + b) / 2, -1.72, 2.69], null, [b - a, 0.36, 0.04], '#3a2830', { cast: false }); }
+  // adereços
+  for (const x of [118, 141, 166]) lampPost(x, 0, -1.8);
+  lampPost(102, 2.5, -1.8); lampPost(182, 0, -1.8); lampPost(198, 2.5, -1.8);
+  for (const [x, y] of [[112, 0], [125, 0], [134, 0], [147, 0], [162, 0], [178, 0], [189, 0], [200, 2.5]]) barrel(x, y, rr(-2.2, -1.4), rr(0.85, 1));
+  for (const [x, y] of [[121, 0], [137, 0], [176, 0], [184, 0], [195, 2.5]]) crateDecor(x, y, -1.9, rr(1, 1.3), rr(-0.3, 0.3));
+  for (const [x0, x1] of [[96, 110], [192, 204]]) for (let x = x0 + 1; x < x1; x += 2.2) inst('merlon1', GEO.box, MAT.inst, [x, 3.0, -2.2], null, [1.1, 1.0, 0.6], '#a08aa8');
+  banner(194, 7.5, -2.4, 1.4, 3.6, MAT.clothP, 1, true); pole(194, 2.5, -2.4, 5);
+  banner(202, 7.5, -2.4, 1.4, 3.6, MAT.clothR, 1, true); pole(202, 2.5, -2.4, 5);
+  for (const [x, y, z] of [[150, 6, -18], [185, 5, -20]]) emitters.push({ x, y, z, kind: 'smoke', rate: 3, acc: 0, on: true, size: 3 });
+  for (const [x, y] of [[140, 13], [172, 11]]) emitters.push({ x, y, z: -22, kind: 'fire', rate: 18, acc: 0, on: true, size: 2.2 });
+}
+// Rua do bazar (406–443): casas, barracas e lanternas antes do refúgio
+function decorBazarStreet() {
+  buildCity(398, 446, -72, 0, '#3a4a20', 43, 6, 18);
+  bazarHouses(404, 440, 77);
+  for (const [sx, mat] of [[414, MAT.clothR], [432, MAT.clothB]]) {
+    for (const dx of [-1.5, 1.5]) pole(sx + dx, 4, -2.8, 3.6);
+    const c = new THREE.Mesh(GEO.plane, mat); c.scale.set(3.6, 2.6, 1); c.position.set(sx, 7.4, -2.0); c.rotation.x = -1.0; c.castShadow = true; world.add(c);
+    for (let i = 0; i < 3; i++) crateDecor(sx - 1 + i, 4, -3.2, 0.7, rr(-0.3, 0.3));
+  }
+  for (const x of [409, 423, 438]) lampPost(x, 4, -1.8);
+  brazier(407, 4, -2, 'fire'); brazier(427, 4, -2, 'green');
+  for (const [x, y] of [[411, 4], [420, 4], [435, 4]]) barrel(x, y, rr(-2.2, -1.6), rr(0.85, 1));
+}
+// Pátio estendido (656–696): muro roxo, torres em ruínas e sentinelas de pedra
+function decorCourtyardExt() {
+  buildCity(640, 702, -42, 0, '#3a0a1e', 44, 10, 26);
+  const wall = new THREE.Mesh(boxGeoUV(48.5, 10, 2, 4), MAT.purple); wall.position.set(680.2, 9, -7.45); wall.receiveShadow = true; world.add(wall);
+  part(world, GEO.box, MAT.purpleTop, [680, 14.1, -6.62], [48, 0.5, 0.6]); part(world, GEO.box, MAT.purpleTop, [680, 4.3, -6.22], [48, 0.6, 1.2]);
+  for (const [tx, th] of [[662, 20], [684, 14]]) { part(world, GEO.box, toonC('#4a1428'), [tx, th / 2, -20], [5, th, 5]); for (let i = 0; i < 3; i++) part(world, GEO.box, toonC('#4a1428'), [tx - 1.8 + i * 1.8, th + 0.6, -20], [1, 1.2, 5]); }
+  for (const sx of [666, 670, 686]) statueFigure(sx, 4.6, -6, 1.7, { ry: -Math.PI / 2 + 0.35, p: { shL: [-0.7, 0, 0.25], elL: -1.3, shR: [-0.55, 0, -0.15], elR: -1.1 }, shield: true, spear: true }, MAT.statue);
+  brazier(660, 4, -2, 'fire'); brazier(680, 4, -2, 'fire'); brazier(694, 4, -2, 'fire');
 }
 
 function decorZone5() {
